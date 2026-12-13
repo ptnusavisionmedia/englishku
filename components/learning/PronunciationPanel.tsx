@@ -15,7 +15,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Pop, Pulse } from '@/components/ui/Motion';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
-import { playSound } from '@/lib/sounds';
+import { playSound, resetPlaybackAudioMode } from '@/lib/sounds';
 import { useLearningStore } from '@/stores/learning.store';
 import { useSettingsStore } from '@/stores/settings.store';
 
@@ -49,26 +49,45 @@ export function PronunciationPanel({ word }: { word: string }) {
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const startedAt = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Ref mirror of `recording` so the auto-stop timer and a tap cannot stop the recorder twice.
+  const active = useRef(false);
+  const mounted = useRef(true);
+  const starting = useRef(false);
 
   useEffect(() => {
     setFeedback(null);
   }, [word]);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       if (timer.current) clearTimeout(timer.current);
-    },
-    [],
-  );
+      // Leaving the screen mid-recording must not leave the app stuck in recording mode,
+      // which silences (or sends to the earpiece) every sound afterwards.
+      if (active.current) {
+        active.current = false;
+        try {
+          void recorder.stop().catch(() => {});
+        } catch {
+          // The recorder may already be released together with the screen.
+        }
+      }
+      void resetPlaybackAudioMode();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Replace this with a real speech-recognition call to score the child's attempt.
   const evaluate = (durationMs: number): Feedback =>
     durationMs < MIN_MS ? TRY_AGAIN : FEEDBACK[Math.floor(Math.random() * FEEDBACK.length)]!;
 
   const stop = async () => {
+    if (!active.current) return;
+    active.current = false;
     if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
     setRecording(false);
-    playSound('recStop');
     const duration = Date.now() - startedAt.current;
     try {
       await recorder.stop();
@@ -77,14 +96,28 @@ export function PronunciationPanel({ word }: { word: string }) {
     } catch {
       // The temp file may already be gone; nothing is kept either way.
     }
-    await setAudioModeAsync({ allowsRecording: false }).catch(() => {});
+    // Back to playback mode before any sound, otherwise iOS plays it quietly through the earpiece.
+    await resetPlaybackAudioMode();
+    if (!mounted.current) return;
+    playSound('recStop');
     const result = evaluate(duration);
     setFeedback(result);
     if (result !== TRY_AGAIN) void recordPronunciation();
   };
 
   const begin = async () => {
+    if (active.current || starting.current) return;
+    starting.current = true;
+    try {
+      await startRecording();
+    } finally {
+      starting.current = false;
+    }
+  };
+
+  const startRecording = async () => {
     const permission = await requestRecordingPermissionsAsync();
+    if (!mounted.current) return;
     if (!permission.granted) {
       Alert.alert(
         'Mikrofon belum aktif',
@@ -95,13 +128,20 @@ export function PronunciationPanel({ word }: { word: string }) {
     try {
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
+      if (!mounted.current) {
+        await resetPlaybackAudioMode();
+        return;
+      }
       recorder.record();
+      active.current = true;
       playSound('recStart');
       startedAt.current = Date.now();
       setFeedback(null);
       setRecording(true);
       timer.current = setTimeout(() => void stop(), MAX_MS);
     } catch {
+      active.current = false;
+      await resetPlaybackAudioMode();
       Alert.alert('Ups!', 'Mikrofon belum bisa dipakai. Coba lagi ya!');
     }
   };
