@@ -103,7 +103,7 @@ export function MascotBuddy({ line, mood, size = 64, layout = 'row', say, style 
   const onTap = () => {
     playReaction(current === 'idle' ? 'happy' : current);
     const phrase = line?.say ?? say;
-    if (phrase) speak(phrase, { rate: 0.85 });
+    if (phrase) speak(phrase);
   };
 
   const parrot = (

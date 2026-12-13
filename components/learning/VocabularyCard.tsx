@@ -60,7 +60,6 @@ export function VocabularyCard({
           <AudioButton
             text={vocab.example_sentence}
             size={44}
-            rate={0.7}
             label="Dengarkan kalimat contoh"
           />
         </View>

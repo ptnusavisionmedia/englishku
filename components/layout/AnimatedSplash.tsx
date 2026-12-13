@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
 import { darken } from '@/lib/color';
 import { playSound, preloadSounds } from '@/lib/sounds';
+import { prepareSpeech } from '@/lib/speech';
 
 type Props = {
   /** True once fonts, the database and the session are ready. */
@@ -61,6 +62,7 @@ export function AnimatedSplash({ ready, fontsReady, onShown, onDone }: Props) {
 
   useEffect(() => {
     preloadSounds();
+    void prepareSpeech();
     const sound = setTimeout(() => playSound('intro'), 120);
     const confetti = setTimeout(() => setBurst(true), 700);
     Animated.spring(intro, { toValue: 1, friction: 5, tension: 70, useNativeDriver: true }).start();
