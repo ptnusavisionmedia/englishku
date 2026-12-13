@@ -14,10 +14,10 @@ export default function LoginScreen() {
     <Screen>
       <View style={styles.header}>
         <Float distance={6}>
-          <Wobble label="Logo EnglishKu">
+          <Wobble label="Parrot, maskot EnglishKu">
             <Image
-              source={require('../../assets/englishku-logo-clean.png')}
-              accessibilityLabel="Logo EnglishKu"
+              source={require('../../assets/mascot-parrot.png')}
+              accessibilityLabel="Parrot, maskot EnglishKu"
               style={styles.logo}
               resizeMode="contain"
             />

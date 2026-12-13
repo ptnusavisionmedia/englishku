@@ -13,8 +13,8 @@ export default function RegisterScreen() {
     <Screen>
       <View style={styles.header}>
         <Image
-          source={require('../../assets/englishku-logo-clean.png')}
-          accessibilityLabel="Logo EnglishKu"
+          source={require('../../assets/mascot-parrot.png')}
+          accessibilityLabel="Parrot, maskot EnglishKu"
           style={styles.logo}
           resizeMode="contain"
         />

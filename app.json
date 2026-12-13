@@ -41,7 +41,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/englishku-logo-clean.png",
+          "image": "./assets/mascot-parrot.png",
           "imageWidth": 220,
           "backgroundColor": "#FFF9E6"
         }

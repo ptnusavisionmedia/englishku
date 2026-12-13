@@ -46,8 +46,8 @@ export default function OnboardingScreen() {
         <View style={styles.center}>
           <Float distance={8}>
             <Image
-              source={require('../assets/englishku-logo-clean.png')}
-              accessibilityLabel="Logo EnglishKu"
+              source={require('../assets/mascot-parrot.png')}
+              accessibilityLabel="Parrot, maskot EnglishKu"
               style={styles.logo}
               resizeMode="contain"
             />

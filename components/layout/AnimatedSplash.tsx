@@ -269,8 +269,8 @@ export function AnimatedSplash({ ready, fontsReady, onShown, onDone }: Props) {
           }}
         >
           <Image
-            source={require('../../assets/englishku-logo-clean.png')}
-            accessibilityLabel="Logo EnglishKu"
+            source={require('../../assets/mascot-parrot.png')}
+            accessibilityLabel="Parrot, maskot EnglishKu"
             style={styles.logo}
             resizeMode="contain"
           />
@@ -286,6 +286,9 @@ export function AnimatedSplash({ ready, fontsReady, onShown, onDone }: Props) {
             ],
           }}
         >
+          <Text display style={[styles.brand, { color: colors.blue }]}>
+            EnglishKu
+          </Text>
           <Text display style={[styles.tagline, { color: colors.text }]}>
             Belajar English itu seru!
           </Text>
@@ -336,8 +339,9 @@ const styles = StyleSheet.create({
   halo: { position: 'absolute', width: 250, height: 250, borderRadius: 125, opacity: 0.9 },
   logo: { width: 220, height: 220 },
   sticker: { position: 'absolute' },
-  tagline: { fontSize: 28, marginTop: 4, textAlign: 'center' },
-  taglineSpace: { height: 36 },
+  brand: { fontSize: 40, marginTop: 4, textAlign: 'center' },
+  tagline: { fontSize: 28, textAlign: 'center' },
+  taglineSpace: { height: 88 },
   track: {
     width: 220,
     height: 22,

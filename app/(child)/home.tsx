@@ -58,10 +58,10 @@ export default function HomeScreen() {
             <PinnedBadges size={38} />
           </View>
           <Float distance={4}>
-            <Wobble label="Logo EnglishKu">
+            <Wobble label="Parrot, maskot EnglishKu">
               <Image
-                source={require('../../assets/englishku-logo-clean.png')}
-                accessibilityLabel="EnglishKu"
+                source={require('../../assets/mascot-parrot.png')}
+                accessibilityLabel="Parrot, maskot EnglishKu"
                 style={styles.logo}
                 resizeMode="contain"
               />
