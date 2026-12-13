@@ -3,16 +3,17 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
+import { MascotBuddy } from '@/components/mascot/MascotBuddy';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
-import { Icon } from '@/components/ui/Icon';
-import { FadeInUp, Float, Pop } from '@/components/ui/Motion';
+import { FadeInUp, Pop } from '@/components/ui/Motion';
 import { StarRow } from '@/components/ui/StarRow';
 import { Text } from '@/components/ui/Text';
 import { Confetti } from '@/components/ui/Confetti';
 import { useTheme } from '@/hooks/useTheme';
 import { playSound } from '@/lib/sounds';
 import { resultMessage } from '@/lib/learning';
+import { resultLine } from '@/lib/mascot';
 import { useLearningStore } from '@/stores/learning.store';
 
 export default function GameResult() {
@@ -46,9 +47,7 @@ export default function GameResult() {
       {earned >= 2 ? <Confetti /> : null}
       <View style={styles.center}>
         <Pop>
-          <Float distance={6}>
-            <Icon name={earned >= 3 ? 'trophy' : earned === 2 ? 'party' : 'rainbow'} size={120} />
-          </Float>
+          <MascotBuddy line={resultLine(earned)} size={120} layout="stack" />
         </Pop>
         <FadeInUp delay={150}>
           <Text style={[styles.title, { color: colors.text }]}>{message.title}</Text>

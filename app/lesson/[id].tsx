@@ -7,6 +7,7 @@ import { ChoiceGame } from '@/components/games/ChoiceGame';
 import { Header } from '@/components/layout/Header';
 import { Screen } from '@/components/layout/Screen';
 import { PronunciationPanel } from '@/components/learning/PronunciationPanel';
+import { MascotBuddy } from '@/components/mascot/MascotBuddy';
 import { VocabularyCard } from '@/components/learning/VocabularyCard';
 import { Button } from '@/components/ui/Button';
 import { FadeInUp } from '@/components/ui/Motion';
@@ -16,6 +17,7 @@ import { useStudyTimer } from '@/hooks/useStudy';
 import { useSwipe } from '@/hooks/useSwipe';
 import { useTheme } from '@/hooks/useTheme';
 import { categoryIcon } from '@/lib/icons';
+import { cardLine } from '@/lib/mascot';
 import { useLearningStore } from '@/stores/learning.store';
 import type { Outcome } from '@/types';
 
@@ -96,6 +98,8 @@ export default function LessonScreen() {
               Kata {index + 1} dari {words.length}
             </Text>
           </View>
+
+          <MascotBuddy line={cardLine(index, words.length)} size={52} />
 
           {/* key restarts the entrance animation for every new card */}
           <View {...swipe}>

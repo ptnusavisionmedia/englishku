@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Brutal, BrutalPressable } from '@/components/ui/Brutal';
+import { MascotBuddy } from '@/components/mascot/MascotBuddy';
+import { BrutalPressable } from '@/components/ui/Brutal';
 import { AudioButton } from '@/components/ui/AudioButton';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
@@ -9,6 +10,7 @@ import { Bounce, FadeInUp, Float, Shake } from '@/components/ui/Motion';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
+import { answerLine } from '@/lib/mascot';
 import { wordIcon } from '@/lib/icons';
 import { pick, shuffle } from '@/lib/random';
 import { speak } from '@/lib/speech';
@@ -165,19 +167,14 @@ export function SpellingPuzzle({ pool, rounds = 5, maxLength = 7, onFinish }: Pr
 
       <View style={styles.footer}>
         {message ? (
-          <Brutal
-            bg={solved ? colors.green : colors.surface}
-            offset={3}
-            radius={14}
-            style={styles.msgBox}
-          >
-            <Text
-              accessibilityRole="alert"
-              style={[styles.message, { color: solved ? colors.onBright : colors.text }]}
-            >
-              {message}
-            </Text>
-          </Brutal>
+          <MascotBuddy
+            line={
+              solved
+                ? answerLine(missedThis ? 'retry-correct' : 'correct', index)
+                : { ...answerLine('wrong', index), text: 'Hampir! Coba susun lagi ya.' }
+            }
+            size={56}
+          />
         ) : null}
         {solved ? (
           <Button
@@ -201,6 +198,4 @@ const styles = StyleSheet.create({
   tile: { width: 52, height: 60, alignItems: 'center', justifyContent: 'center' },
   letter: { fontSize: 30, fontWeight: '900' },
   footer: { gap: 12, minHeight: 100, justifyContent: 'flex-end' },
-  msgBox: { paddingVertical: 8, paddingHorizontal: 12 },
-  message: { fontSize: 22, fontWeight: '800', textAlign: 'center' },
 });

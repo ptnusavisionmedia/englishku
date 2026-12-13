@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { MascotBuddy } from '@/components/mascot/MascotBuddy';
 import { QuizOption } from '@/components/learning/QuizOption';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
+import { answerLine } from '@/lib/mascot';
 import { wordIcon } from '@/lib/icons';
 import { pick, shuffle } from '@/lib/random';
 import { speak } from '@/lib/speech';
@@ -86,9 +88,10 @@ export function WordMatch({ pool, pairs = 5, onFinish }: Props) {
         </View>
       </View>
       {wrongWord ? (
-        <Text accessibilityRole="alert" style={[styles.hint, { color: colors.textMuted }]}>
-          Good try! Coba kata yang lain
-        </Text>
+        <MascotBuddy
+          line={{ ...answerLine('wrong', missed.length), text: 'Hampir! Coba kata yang lain ya.' }}
+          size={52}
+        />
       ) : null}
     </View>
   );
@@ -99,5 +102,4 @@ const styles = StyleSheet.create({
   instruction: { fontSize: 22, fontWeight: '800', textAlign: 'center' },
   cols: { flexDirection: 'row', gap: 10 },
   col: { flex: 1, gap: 4 },
-  hint: { fontSize: 18, fontWeight: '800', textAlign: 'center' },
 });

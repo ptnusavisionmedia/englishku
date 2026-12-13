@@ -1,8 +1,9 @@
 import { useRouter } from 'expo-router';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { LessonCard } from '@/components/learning/LessonCard';
 import { PinnedBadges } from '@/components/learning/PinnedBadges';
+import { MascotBuddy } from '@/components/mascot/MascotBuddy';
 import { Hero } from '@/components/layout/Hero';
 import { Screen } from '@/components/layout/Screen';
 import { Avatar } from '@/components/ui/Avatar';
@@ -10,14 +11,15 @@ import { Brutal } from '@/components/ui/Brutal';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Icon } from '@/components/ui/Icon';
-import { FadeInUp, Float, Pulse } from '@/components/ui/Motion';
+import { FadeInUp, Pulse } from '@/components/ui/Motion';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Text } from '@/components/ui/Text';
-import { Wobble } from '@/components/ui/Wobble';
 import { useLessons } from '@/hooks/useLessons';
 import { useStudyGuard } from '@/hooks/useStudy';
 import { useTheme } from '@/hooks/useTheme';
-import { levelFromStars } from '@/lib/learning';
+import { STARS_PER_LEVEL } from '@/constants/content';
+import { levelFromStars, levelProgress } from '@/lib/learning';
+import { homeLine } from '@/lib/mascot';
 import { useLearningStore } from '@/stores/learning.store';
 
 export default function HomeScreen() {
@@ -32,6 +34,25 @@ export default function HomeScreen() {
   const goal = profile.daily_goal_minutes ?? 10;
   const minutes = Math.floor(todaySeconds / 60);
 
+  const now = new Date();
+  const hour = now.getHours();
+  const dayLabel = now.toLocaleDateString('id-ID', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+  const level = levelFromStars(profile.total_stars);
+  const starsToNext = STARS_PER_LEVEL - (profile.total_stars % STARS_PER_LEVEL);
+
+  const buddy = homeLine({
+    name: profile.display_name ?? 'teman',
+    minutes,
+    goal,
+    streak: profile.current_streak,
+    limited,
+    hour,
+  });
+
   const start = () =>
     guard(
       () =>
@@ -42,7 +63,7 @@ export default function HomeScreen() {
   const stats = [
     { icon: 'flame', value: profile.current_streak, label: 'hari', bg: colors.red },
     { icon: 'star', value: profile.total_stars, label: 'bintang', bg: colors.orange },
-    { icon: 'medal', value: levelFromStars(profile.total_stars), label: 'level', bg: colors.green },
+    { icon: 'medal', value: level, label: 'level', bg: colors.green },
   ];
 
   return (
@@ -58,16 +79,11 @@ export default function HomeScreen() {
             {/* The up-to-three badges the child chose in Profil. */}
             <PinnedBadges size={38} />
           </View>
-          <Float distance={4}>
-            <Wobble label="Parrot, maskot EnglishKu">
-              <Image
-                source={require('../../assets/mascot-parrot.webp')}
-                accessibilityLabel="Parrot, maskot EnglishKu"
-                style={styles.logo}
-                resizeMode="contain"
-              />
-            </Wobble>
-          </Float>
+          {/* Day chip fills the right side and tells the child what part of the day it is. */}
+          <View style={styles.dayChip}>
+            <Icon name={hour >= 18 || hour < 5 ? 'moon' : 'sparkle'} size={26} />
+            <Text style={[styles.dayText, { color: colors.onBright }]}>{dayLabel}</Text>
+          </View>
         </View>
         <View style={styles.pills}>
           {stats.map((s) => (
@@ -88,7 +104,29 @@ export default function HomeScreen() {
             </Brutal>
           ))}
         </View>
+        {/* Level strip: how close the child is to the next level. */}
+        <View style={styles.levelStrip}>
+          <View style={styles.levelHead}>
+            <Text style={[styles.levelTitle, { color: colors.onBright }]}>
+              Level {level} → {level + 1}
+            </Text>
+            <Text style={[styles.levelHint, { color: colors.onBright }]}>
+              {starsToNext} bintang lagi
+            </Text>
+          </View>
+          <ProgressBar
+            value={levelProgress(profile.total_stars)}
+            color={colors.orange}
+            height={14}
+            label="Menuju level berikutnya"
+          />
+        </View>
       </Hero>
+
+      {/* Parrot keeps the child company with a greeting and today's goal. */}
+      <FadeInUp delay={40}>
+        <MascotBuddy line={buddy} size={68} />
+      </FadeInUp>
 
       <FadeInUp delay={80}>
         <Card style={styles.section}>
@@ -174,11 +212,32 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  dayChip: {
+    alignItems: 'center',
+    gap: 2,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.2)',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.35)',
+  },
+  dayText: { fontSize: 12, fontWeight: '800' },
+  levelStrip: {
+    gap: 8,
+    padding: 12,
+    borderRadius: 18,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  levelHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  levelTitle: { fontSize: 15, fontWeight: '800' },
+  levelHint: { fontSize: 13, fontWeight: '700' },
   flex: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   hello: { fontSize: 16, fontWeight: '600', opacity: 0.9 },
   name: { fontSize: 30, fontWeight: '800' },
-  logo: { width: 68, height: 68 },
   pills: { flexDirection: 'row', gap: 10 },
   pill: {
     flexDirection: 'row',

@@ -2,14 +2,16 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { QuizOption, type OptionState } from '@/components/learning/QuizOption';
+import { MascotBuddy } from '@/components/mascot/MascotBuddy';
 import { AudioButton } from '@/components/ui/AudioButton';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
-import { Bounce, FadeInUp, Float } from '@/components/ui/Motion';
+import { FadeInUp, Float } from '@/components/ui/Motion';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
 import { wordIcon } from '@/lib/icons';
+import { answerLine } from '@/lib/mascot';
 import { pick, shuffle } from '@/lib/random';
 import { speak } from '@/lib/speech';
 import type { Outcome, Vocabulary } from '@/types';
@@ -124,14 +126,17 @@ export function ChoiceGame({ mode, pool, rounds = 5, onFinish }: Props) {
       <View style={styles.footer}>
         {solved ? (
           <>
-            <Bounce trigger="solved">
-              <Text
-                accessibilityRole="alert"
-                style={[styles.feedback, { color: colors.successText }]}
-              >
-                {wrongIds.length === 0 ? 'Great!' : `Bagus! Jawabannya ${q.target.word}`}
-              </Text>
-            </Bounce>
+            <MascotBuddy
+              line={
+                wrongIds.length === 0
+                  ? answerLine('correct', index)
+                  : {
+                      ...answerLine('retry-correct', index),
+                      text: `Bagus! Jawabannya ${q.target.word}.`,
+                    }
+              }
+              size={56}
+            />
             <Button
               title={index + 1 >= questions.length ? 'Selesai' : 'Lanjut'}
               icon="arrow-right"
@@ -140,9 +145,7 @@ export function ChoiceGame({ mode, pool, rounds = 5, onFinish }: Props) {
             />
           </>
         ) : wrongIds.length > 0 ? (
-          <Text accessibilityRole="alert" style={[styles.feedback, { color: colors.textMuted }]}>
-            Good try! Coba lagi ya
-          </Text>
+          <MascotBuddy line={answerLine('wrong', index + wrongIds.length)} size={56} />
         ) : null}
       </View>
     </View>
@@ -155,5 +158,4 @@ const styles = StyleSheet.create({
   prompt: { alignItems: 'center', justifyContent: 'center', minHeight: 130 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   footer: { gap: 12, minHeight: 100, justifyContent: 'flex-end' },
-  feedback: { fontSize: 24, fontWeight: '800', textAlign: 'center' },
 });

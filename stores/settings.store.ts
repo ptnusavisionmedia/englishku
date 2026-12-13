@@ -7,6 +7,8 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 type SettingsState = {
   soundEnabled: boolean;
   musicEnabled: boolean;
+  /** Parrot the mascot keeps the child company; off shows its messages as plain text. */
+  mascotEnabled: boolean;
   notificationsEnabled: boolean;
   /** Daily study limit in minutes; 0 means no limit. */
   dailyLimitMinutes: number;
@@ -23,6 +25,7 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       soundEnabled: true,
       musicEnabled: true,
+      mascotEnabled: true,
       notificationsEnabled: true,
       dailyLimitMinutes: 0,
       theme: 'system',

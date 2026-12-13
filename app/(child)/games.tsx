@@ -19,7 +19,16 @@ export default function GamesScreen() {
 
   return (
     <Screen edges={['left', 'right']}>
-      <Hero color="green" title="Ayo Bermain!" subtitle="Pilih satu permainan" icon="gamepad" />
+      <Hero
+        color="green"
+        title="Ayo Bermain!"
+        subtitle="Pilih satu permainan"
+        icon="gamepad"
+        chips={[
+          { icon: 'gamepad', label: `${GAMES.length} permainan` },
+          { icon: 'star', label: 'Kumpulkan bintang' },
+        ]}
+      />
       <View style={styles.grid}>
         {GAMES.map((g, i) => (
           <FadeInUp key={g.type} delay={i * 70} style={styles.cell}>

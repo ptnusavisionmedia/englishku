@@ -5,11 +5,14 @@ import { Hero } from '@/components/layout/Hero';
 import { LessonCard } from '@/components/learning/LessonCard';
 import { Screen } from '@/components/layout/Screen';
 import { FadeInUp } from '@/components/ui/Motion';
+import { ProgressBar } from '@/components/ui/ProgressBar';
 import { useLessons } from '@/hooks/useLessons';
 import { useStudyGuard } from '@/hooks/useStudy';
+import { useTheme } from '@/hooks/useTheme';
 
 export default function LearnScreen() {
   const router = useRouter();
+  const { colors } = useTheme();
   const { items, recommended } = useLessons();
   const { guard } = useStudyGuard();
   const done = items.filter((i) => i.status === 'completed').length;
@@ -21,7 +24,14 @@ export default function LearnScreen() {
         title="Jalur Belajar"
         subtitle={`${done} dari ${items.length} tema selesai`}
         icon="book"
-      />
+      >
+        <ProgressBar
+          value={items.length ? done / items.length : 0}
+          color={colors.green}
+          height={16}
+          label="Tema yang sudah selesai"
+        />
+      </Hero>
       {items.length === 0 ? (
         <EmptyState
           title="Belum ada pelajaran"

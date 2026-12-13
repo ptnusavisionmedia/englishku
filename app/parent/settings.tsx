@@ -18,6 +18,7 @@ import { useSettingsStore } from '@/stores/settings.store';
 const SWITCHES = [
   ['soundEnabled', 'Suara dan pengucapan'],
   ['musicEnabled', 'Musik'],
+  ['mascotEnabled', 'Maskot pendamping'],
   ['notificationsEnabled', 'Pengingat belajar'],
   ['micConsent', 'Izin latihan mikrofon'],
 ] as const;
