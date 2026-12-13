@@ -59,12 +59,12 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "eb56662b-22e7-4622-bd6c-8e481e1b8e20"
+        "projectId": "28502062-7758-41db-ae2c-01ea34b7cabe"
       }
     },
-    "owner": "student_panto",
+    "owner": "nusaaplikasi",
     "updates": {
-      "url": "https://u.expo.dev/eb56662b-22e7-4622-bd6c-8e481e1b8e20",
+      "url": "https://u.expo.dev/28502062-7758-41db-ae2c-01ea34b7cabe",
       "fallbackToCacheTimeout": 0
     },
     "backgroundColor": "#EEF7FF"
