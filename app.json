@@ -59,13 +59,13 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "28502062-7758-41db-ae2c-01ea34b7cabe"
+        "projectId": "3cc5c7f6-42e3-4172-b252-a2f0d466d4eb"
       }
     },
-    "owner": "nusaaplikasi",
+    "owner": "smartglobalnusantara",
     "updates": {
       "checkAutomatically": "ON_ERROR_RECOVERY",
-      "url": "https://u.expo.dev/28502062-7758-41db-ae2c-01ea34b7cabe",
+      "url": "https://u.expo.dev/3cc5c7f6-42e3-4172-b252-a2f0d466d4eb",
       "fallbackToCacheTimeout": 0
     },
     "backgroundColor": "#EEF7FF"
