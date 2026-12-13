@@ -4,7 +4,7 @@ Aplikasi belajar bahasa Inggris untuk anak usia 4–10 tahun: kartu kata, penguc
 
 **Aplikasi ini sekarang memakai database SQLite lokal (`expo-sqlite`). Tidak memerlukan Supabase, server, email, maupun internet.** Login memakai username dan password, dan semua data tersimpan di HP masing-masing.
 
-Stack: Expo SDK 57, React Native 0.86, TypeScript, Expo Router, Zustand, `expo-sqlite`, `expo-crypto`, EAS Build, EAS Update.
+Stack: Expo SDK 58, React Native 0.88, TypeScript, Expo Router, Zustand, `expo-sqlite`, `expo-crypto`, EAS Build, EAS Update.
 
 ## Fitur
 
@@ -30,9 +30,9 @@ Stack: Expo SDK 57, React Native 0.86, TypeScript, Expo Router, Zustand, `expo-s
 - **Efek suara**: 19 efek kartun disintesis oleh `scripts/generate-sounds.js` dan disimpan di `assets/sounds/*.wav` (jalankan `npm run sounds:generate` untuk membuat ulang). Dimainkan lewat `lib/sounds` (`expo-audio`) pada: ketukan tombol, pindah tab dan geser halaman, tombol kembali, saklar, favorit (hati), jawaban benar dan salah (nada lembut, tidak menakutkan), pasangan cocok, kartu terbuka, huruf ejaan, bintang, kemenangan, badge baru, mulai dan berhenti merekam, layar pembuka, dan keluar akun. Efek ini mengikuti pengaturan **Suara** (Profil atau Mode Orang Tua); jika dimatikan, semuanya diam.
 - **Ganti akun**: di Profil ada **Ganti Akun**, **Buat Akun Baru**, dan **Keluar** (masing-masing meminta konfirmasi, lalu membuka layar login atau daftar). Keluar akun juga ada di Mode Orang Tua. Data tiap akun tersimpan terpisah di HP.
 
-## Menjalankan (Expo Go SDK 57)
+## Menjalankan (Expo Go SDK 58)
 
-Project memakai **Expo SDK 57** (`expo ~57.0.31`, React Native 0.86.3). Pasang Expo Go yang mendukung SDK 57 (<https://expo.dev/go>).
+Project memakai **Expo SDK 58** (`expo ~58.1.3`, React Native 0.88.2, Node 22.13+ atau 24.3+). Pasang Expo Go yang mendukung SDK 58 (<https://expo.dev/go>).
 
 ```bash
 npm install
@@ -171,5 +171,18 @@ Folder `supabase/` dan `scripts/generate-seed.js` hanya arsip dari versi sebelum
 - **Layar "Database belum bisa dibuka"**: tutup aplikasi lain, lalu ketuk **Coba Lagi**. Jika berulang, hapus data aplikasi (akan menghapus akun lokal).
 - **"Username atau password salah"**: periksa huruf besar/kecil password (username tidak membedakan huruf besar/kecil). Password tidak bisa dipulihkan.
 - **Akun hilang setelah memasang ulang**: wajar, data lokal terhapus bersama aplikasi.
-- **Error versi Expo Go**: pasang Expo Go SDK 57 dari <https://expo.dev/go>.
+- **Error versi Expo Go**: pasang Expo Go SDK 58 dari <https://expo.dev/go>.
 - **Cache aneh**: `npx expo start --clear`.
+
+## Update otomatis (EAS Update)
+
+Perubahan kecil (kode JS/TS, teks, gambar, suara) dikirim tanpa build APK baru:
+
+```bash
+npm run update:preview -- --message "Perbaiki teks di beranda"     # APK dari profil preview
+npm run update:production -- --message "Perbaiki teks di beranda"  # APK dari profil production-apk / production
+```
+
+Aplikasi mengecek update saat dibuka dan saat kembali dari latar belakang (paling sering tiap 15 menit), mengunduhnya diam-diam, lalu memasangnya tanpa mengganggu anak: langsung jika layar pembuka masih tampil, atau saat aplikasi dibuka lagi (`lib/updates.ts`).
+
+Tetap perlu **build APK baru** jika: menambah library dengan kode native, mengubah `app.json` (ikon, splash, izin, plugin), atau menaikkan `version`. Update hanya sampai ke APK dengan `version` yang sama (`runtimeVersion.policy: appVersion`) dan channel yang sama dengan profil build-nya.

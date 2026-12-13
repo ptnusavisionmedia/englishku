@@ -19,6 +19,7 @@ import { Screen } from '@/components/layout/Screen';
 import { palette } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { isOnboarded } from '@/lib/learning';
+import { useOtaUpdates } from '@/lib/updates';
 import { useAuthStore } from '@/stores/auth.store';
 import { useLearningStore } from '@/stores/learning.store';
 
@@ -66,6 +67,9 @@ export default function RootLayout() {
   const loadError = useLearningStore((s) => s.error);
   const [attempt, setAttempt] = useState(0);
   const [splashDone, setSplashDone] = useState(false);
+
+  // Small fixes arrive over the air (EAS Update) without installing a new APK.
+  useOtaUpdates(!splashDone);
 
   // Open the local database (migrations + seed) and restore the remembered user.
   useEffect(() => {
