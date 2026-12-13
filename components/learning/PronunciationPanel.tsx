@@ -15,6 +15,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Pop, Pulse } from '@/components/ui/Motion';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
+import { holdMusic } from '@/lib/music';
 import { playSound, resetPlaybackAudioMode } from '@/lib/sounds';
 import { useLearningStore } from '@/stores/learning.store';
 import { useSettingsStore } from '@/stores/settings.store';
@@ -73,7 +74,7 @@ export function PronunciationPanel({ word }: { word: string }) {
           // The recorder may already be released together with the screen.
         }
       }
-      void resetPlaybackAudioMode();
+      void resetPlaybackAudioMode().then(() => holdMusic(false));
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -98,6 +99,7 @@ export function PronunciationPanel({ word }: { word: string }) {
     }
     // Back to playback mode before any sound, otherwise iOS plays it quietly through the earpiece.
     await resetPlaybackAudioMode();
+    holdMusic(false);
     if (!mounted.current) return;
     playSound('recStop');
     const result = evaluate(duration);
@@ -126,10 +128,13 @@ export function PronunciationPanel({ word }: { word: string }) {
       return;
     }
     try {
+      // Music must not be picked up by the microphone.
+      holdMusic(true);
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       if (!mounted.current) {
         await resetPlaybackAudioMode();
+        holdMusic(false);
         return;
       }
       recorder.record();
@@ -142,6 +147,7 @@ export function PronunciationPanel({ word }: { word: string }) {
     } catch {
       active.current = false;
       await resetPlaybackAudioMode();
+      holdMusic(false);
       Alert.alert('Ups!', 'Mikrofon belum bisa dipakai. Coba lagi ya!');
     }
   };

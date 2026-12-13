@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SwipeNav } from '@/components/layout/SwipeNav';
 import { TabBarButton, TabIcon } from '@/components/layout/TabParts';
@@ -19,6 +20,7 @@ const tab = (title: string, icon: string) => ({
 /** Swipe left/right (or tap the bar) to move between Beranda, Belajar, Bermain, Koleksi, Profil. */
 export default function ChildLayout() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <SwipeNav pages={PAGES} hrefFor={(p) => `/${p}`}>
       <Tabs
@@ -34,9 +36,10 @@ export default function ChildLayout() {
             backgroundColor: colors.surface,
             borderTopColor: colors.border,
             borderTopWidth: brutal.border,
-            height: 86,
+            // Grows with the phone's navigation buttons or gesture bar so tabs stay above them.
+            height: 86 + insets.bottom,
             paddingTop: 8,
-            paddingBottom: 10,
+            paddingBottom: 10 + insets.bottom,
           },
           sceneStyle: { backgroundColor: colors.background },
         }}

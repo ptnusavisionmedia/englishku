@@ -54,7 +54,6 @@ function playerFor(name: SoundName): AudioPlayer {
   if (existing) disposeEntry(name);
 
   const player = createAudioPlayer(SOUND_FILES[name]);
-  player.volume = name === 'intro' || name === 'win' ? 0.9 : 0.75;
   const entry: Entry = { player, broken: false, sub: { remove: () => {} } };
   // A player whose native media service died or hit an error stays silent forever; mark it so the
   // next play builds a fresh one instead of reusing the dead player.
@@ -82,9 +81,17 @@ export function preloadSounds() {
   }
 }
 
+/** Each effect's own level, scaled by the volume the user picked. */
+function volumeFor(name: SoundName) {
+  const base = name === 'intro' || name === 'win' ? 0.9 : 0.75;
+  return (base * useSettingsStore.getState().soundVolume) / 100;
+}
+
 /** Rewinds and starts a player. The seek must finish before `play`, or a sound that already
  * played once starts at its end and finishes instantly without any audible output. */
-async function restart(player: AudioPlayer) {
+async function restart(name: SoundName) {
+  const player = playerFor(name);
+  player.volume = volumeFor(name);
   if (player.playing) player.pause();
   if (player.currentTime > 0) await player.seekTo(0);
   player.play();
@@ -95,12 +102,12 @@ export function playSound(name: SoundName) {
   if (!useSettingsStore.getState().soundEnabled) return;
   void (async () => {
     try {
-      await restart(playerFor(name));
+      await restart(name);
     } catch {
       // The player broke (e.g. the media service restarted): rebuild it once and try again.
       try {
         disposeEntry(name);
-        await restart(playerFor(name));
+        await restart(name);
       } catch {
         // Never let a sound problem interrupt learning.
       }

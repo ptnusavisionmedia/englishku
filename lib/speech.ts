@@ -1,6 +1,7 @@
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
 
+import { duckMusic } from '@/lib/music';
 import { useSettingsStore } from '@/stores/settings.store';
 
 /**
@@ -74,24 +75,28 @@ function chunks(text: string): string[] {
 
 function say(text: string, rate: number, pitch: number) {
   // Speech.speak queues, so the parts play one after another.
-  for (const part of chunks(text)) sayPart(part, rate, pitch);
+  const parts = chunks(text);
+  duckMusic(true);
+  parts.forEach((part, i) => sayPart(part, rate, pitch, i === parts.length - 1));
 }
 
-function sayPart(text: string, rate: number, pitch: number) {
+function sayPart(text: string, rate: number, pitch: number, last: boolean) {
   const voice = chosen;
   Speech.speak(text, {
     language: 'en-US',
     voice,
     rate,
     pitch,
-    volume: 1.0,
+    volume: useSettingsStore.getState().soundVolume / 100,
     // iOS: own audio session so other sounds duck under the voice instead of covering it.
     useApplicationAudioSession: false,
+    onDone: last ? () => duckMusic(false) : undefined,
     onError: () => {
       // The chosen voice failed (for example not downloaded): use the default voice from now on.
       if (voice && chosen === voice) {
         chosen = undefined;
-        Speech.speak(text, { language: 'en-US', rate, pitch, volume: 1.0 });
+        const volume = useSettingsStore.getState().soundVolume / 100;
+        Speech.speak(text, { language: 'en-US', rate, pitch, volume });
       }
     },
   });
@@ -139,5 +144,6 @@ export function speak(text: string, options: { rate?: number; tone?: Tone } = {}
 
 export function stopSpeaking() {
   seq++;
+  duckMusic(false);
   void Speech.stop();
 }

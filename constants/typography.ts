@@ -1,11 +1,11 @@
 /**
- * Baloo 2 throughout: ExtraBold for titles and buttons, lighter weights for body text. Friendly and
- * very readable for beginners while staying clean.
+ * Lilita One for titles and buttons: chunky and energetic, like a cartoon poster. Nunito in heavy
+ * weights for everything else, so reading stays easy for beginners without looking sleepy.
  */
 export const fonts = {
-  display: 'Baloo2_800ExtraBold',
-  body: 'Baloo2_500Medium',
-  semi: 'Baloo2_600SemiBold',
-  bold: 'Baloo2_700Bold',
-  black: 'Baloo2_800ExtraBold',
+  display: 'LilitaOne_400Regular',
+  body: 'Nunito_600SemiBold',
+  semi: 'Nunito_700Bold',
+  bold: 'Nunito_800ExtraBold',
+  black: 'Nunito_900Black',
 } as const;

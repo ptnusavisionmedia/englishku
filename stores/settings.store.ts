@@ -7,6 +7,12 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 type SettingsState = {
   soundEnabled: boolean;
   musicEnabled: boolean;
+  /** Background music volume, 0 to 100. */
+  musicVolume: number;
+  /** Volume of sound effects and the English voice, 0 to 100. */
+  soundVolume: number;
+  /** Where the floating sound button rests: which side, and how far down (0 top, 1 bottom). */
+  soundButton: { right: boolean; y: number };
   /** Parrot the mascot keeps the child company; off shows its messages as plain text. */
   mascotEnabled: boolean;
   notificationsEnabled: boolean;
@@ -25,6 +31,9 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       soundEnabled: true,
       musicEnabled: true,
+      musicVolume: 20,
+      soundVolume: 100,
+      soundButton: { right: true, y: 1 },
       mascotEnabled: true,
       notificationsEnabled: true,
       dailyLimitMinutes: 0,

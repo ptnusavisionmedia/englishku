@@ -160,7 +160,55 @@ const lengths = {
   correct: 0.7,
 };
 
+/**
+ * Background music: eight bars of a soft, bouncy tune (C - G - Am - F, 96 BPM) with a marimba-like
+ * melody, round bass and quiet chords. Note tails wrap around to the start so the loop is seamless.
+ */
+function music() {
+  const beat = 60 / 96;
+  const buf = track(32 * beat);
+  const length = buf.length;
+  const note = (at, midi, beats, vol, partials) => {
+    const f = 440 * Math.pow(2, (midi - 69) / 12);
+    const start = Math.round(at * beat * SR);
+    const n = Math.floor((beats * beat + 0.25) * SR);
+    for (let i = 0; i < n; i++) {
+      const time = i / SR;
+      const env =
+        Math.min(1, time / 0.012) *
+        Math.exp((-time * 2.6) / (beats * beat)) *
+        Math.min(1, (n - i) / (SR * 0.08));
+      let s = 0;
+      for (const [m, a] of partials) s += a * Math.sin(TAU * f * m * time);
+      buf[(start + i) % length] += s * env * vol;
+    }
+  };
+  const marimba = [[1, 1], [4, 0.12]];
+  const round = [[1, 1], [2, 0.18]];
+  // [bass, chord] per bar.
+  const bars = [
+    [48, [60, 64, 67]], [43, [59, 62, 67]], [45, [60, 64, 69]], [41, [60, 65, 69]],
+    [48, [60, 64, 67]], [43, [59, 62, 67]], [41, [60, 65, 69]], [43, [59, 62, 67]],
+  ];
+  // Melody per bar in half beats; 0 is a rest.
+  const tune = [
+    [76, 0, 79, 0, 76, 74, 72, 0], [74, 0, 79, 0, 74, 0, 71, 0],
+    [72, 0, 76, 0, 81, 79, 76, 0], [77, 0, 76, 74, 72, 0, 74, 0],
+    [76, 0, 79, 0, 84, 0, 79, 0], [83, 0, 79, 0, 74, 76, 74, 0],
+    [72, 74, 77, 0, 81, 0, 77, 0], [79, 0, 74, 0, 71, 0, 74, 0],
+  ];
+  bars.forEach(([bass, chord], bar) => {
+    const at = bar * 4;
+    note(at, bass, 2, 0.3, round);
+    note(at + 2, bass + 7, 2, 0.22, round);
+    for (const b of [1, 3]) for (const m of chord) note(at + b, m, 1, 0.07, round);
+    tune[bar].forEach((m, i) => m && note(at + i / 2, m, 1, 0.26, marimba));
+  });
+  return buf;
+}
+
 fs.mkdirSync(outDir, { recursive: true });
+save('music', music());
 for (const [name, make] of Object.entries(sounds)) {
   const buf = track(lengths[name] ?? 0.4);
   make(buf);

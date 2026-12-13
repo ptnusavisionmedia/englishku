@@ -1,9 +1,8 @@
-import {
-  Baloo2_500Medium,
-  Baloo2_600SemiBold,
-  Baloo2_700Bold,
-  Baloo2_800ExtraBold,
-} from '@expo-google-fonts/baloo-2';
+import { LilitaOne_400Regular } from '@expo-google-fonts/lilita-one/400Regular';
+import { Nunito_600SemiBold } from '@expo-google-fonts/nunito/600SemiBold';
+import { Nunito_700Bold } from '@expo-google-fonts/nunito/700Bold';
+import { Nunito_800ExtraBold } from '@expo-google-fonts/nunito/800ExtraBold';
+import { Nunito_900Black } from '@expo-google-fonts/nunito/900Black';
 import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -15,9 +14,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ErrorState } from '@/components/common/States';
 import { AnimatedSplash } from '@/components/layout/AnimatedSplash';
 import { Screen } from '@/components/layout/Screen';
+import { SoundButton } from '@/components/ui/SoundButton';
 import { palette } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { isOnboarded } from '@/lib/learning';
+import { startMusic } from '@/lib/music';
 import { useOtaUpdates } from '@/lib/updates';
 import { useAuthStore } from '@/stores/auth.store';
 import { useLearningStore } from '@/stores/learning.store';
@@ -50,10 +51,11 @@ export default function RootLayout() {
   const segments = useSegments() as string[];
   // Fonts are bundled in the app (no network). If loading fails we continue with system fonts.
   const [fontsLoaded, fontError] = useFonts({
-    Baloo2_500Medium,
-    Baloo2_600SemiBold,
-    Baloo2_700Bold,
-    Baloo2_800ExtraBold,
+    LilitaOne_400Regular,
+    Nunito_600SemiBold,
+    Nunito_700Bold,
+    Nunito_800ExtraBold,
+    Nunito_900Black,
   });
   const fontsReady = fontsLoaded || !!fontError;
   const user = useAuthStore((s) => s.user);
@@ -90,6 +92,11 @@ export default function RootLayout() {
     const t = setTimeout(hideNativeSplash, SPLASH_MAX_MS);
     return () => clearTimeout(t);
   }, [hideNativeSplash]);
+
+  // Background music begins after the intro jingle, so the two never play on top of each other.
+  useEffect(() => {
+    if (splashDone) startMusic();
+  }, [splashDone]);
 
   // Redirect: logged out -> login, new child -> onboarding (daily goal), otherwise -> home.
   useEffect(() => {
@@ -160,6 +167,7 @@ export default function RootLayout() {
         <View style={{ flex: 1, backgroundColor: colors.background }}>
           <StatusBar style="dark" />
           {body}
+          {splashDone ? <SoundButton /> : null}
           {splashDone ? null : (
             <AnimatedSplash
               ready={ready}

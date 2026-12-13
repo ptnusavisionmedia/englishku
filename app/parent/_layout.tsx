@@ -1,4 +1,5 @@
 import { Tabs, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ParentGate } from '@/components/common/ParentGate';
 import { SwipeNav } from '@/components/layout/SwipeNav';
@@ -22,6 +23,7 @@ const tab = (title: string, icon: string) => ({
 /** Separate navigation for adults (swipeable too). Opens only after the parent check is solved. */
 export default function ParentLayout() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const unlocked = useSettingsStore((s) => s.parentUnlocked);
   const setSettings = useSettingsStore((s) => s.set);
@@ -52,9 +54,10 @@ export default function ParentLayout() {
             backgroundColor: colors.surface,
             borderTopColor: colors.border,
             borderTopWidth: brutal.border,
-            height: 78,
+            // Grows with the phone's navigation buttons or gesture bar so tabs stay above them.
+            height: 78 + insets.bottom,
             paddingTop: 6,
-            paddingBottom: 6,
+            paddingBottom: 6 + insets.bottom,
           },
           sceneStyle: { backgroundColor: colors.background },
         }}

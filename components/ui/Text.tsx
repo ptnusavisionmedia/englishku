@@ -4,8 +4,8 @@ import { fonts } from '@/constants/typography';
 
 /**
  * App-wide Text. Maps `fontWeight` to the matching bundled font file (custom fonts do not honour
- * fontWeight on Android) and sets a roomy line height so Baloo 2 never clips. Big heavy text
- * (titles) uses the display face; pass `display` to force it. White text (used on bright candy
+ * fontWeight on Android) and sets a roomy line height so nothing clips. Headings (large, heavy
+ * text) use the display face; pass `display` to force it. White text (used on bright candy
  * fills) automatically gets a soft cartoon drop shadow so it stays readable on light colours.
  */
 export function Text({ style, display, ...rest }: TextProps & { display?: boolean }) {
@@ -14,7 +14,7 @@ export function Text({ style, display, ...rest }: TextProps & { display?: boolea
   const size = (flat.fontSize as number | undefined) ?? 14;
   const family =
     flat.fontFamily ??
-    (display || (size >= 26 && weight >= 800)
+    (display || (size >= 18 && weight >= 800)
       ? fonts.display
       : weight >= 800
         ? fonts.black

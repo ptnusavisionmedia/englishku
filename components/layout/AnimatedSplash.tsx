@@ -1,8 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
+import {
+  Animated,
+  Easing,
+  Image,
+  Platform,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 
-import { Icon } from '@/components/ui/Icon';
-import { Confetti } from '@/components/ui/Confetti';
 import { useReduceMotion } from '@/components/ui/Motion';
 import { Text } from '@/components/ui/Text';
 import { useTheme } from '@/hooks/useTheme';
@@ -13,7 +19,7 @@ import { prepareSpeech } from '@/lib/speech';
 type Props = {
   /** True once fonts, the database and the session are ready. */
   ready: boolean;
-  /** True once the bundled fonts are loaded (the tagline needs them). */
+  /** True once the bundled fonts are loaded (the texts need them). */
   fontsReady: boolean;
   /** Called once the native splash may be hidden (our animated screen is on screen). */
   onShown: () => void;
@@ -22,152 +28,166 @@ type Props = {
 };
 
 /** Shortest time the intro plays, so it never flashes by. */
-const MIN_MS = 2600;
-const RAYS = 14;
-const BUBBLES = [
-  { color: 'blue', size: 170, x: -50, y: 60, drift: 18 },
-  { color: 'red', size: 120, x: 250, y: 120, drift: -14 },
-  { color: 'orange', size: 150, x: 220, y: 560, drift: 16 },
-  { color: 'green', size: 130, x: -40, y: 520, drift: -18 },
+const MIN_MS = 2800;
+const STAGE = 300;
+/** Height needed under the stage for the wordmark, tagline and progress bar. */
+const BELOW = 210;
+/** Candy letter tiles that circle the mascot, evenly spaced. */
+const TILES = [
+  { letter: 'A', color: 'red' },
+  { letter: 'B', color: 'orange' },
+  { letter: 'C', color: 'green' },
 ] as const;
-// Sticker illustrations that pop in around the logo and keep bobbing.
-const STICKERS = [
-  { icon: 'star', size: 54, x: -128, y: -118, delay: 600, bob: 7 },
-  { icon: 'rocket', size: 62, x: 128, y: -104, delay: 800, bob: 9 },
-  { icon: 'abc', size: 58, x: -138, y: 70, delay: 1000, bob: 8 },
-  { icon: 'heart', size: 48, x: 134, y: 78, delay: 1200, bob: 6 },
+const ORBIT = 138;
+const CLOUDS = [
+  { top: 0.09, left: -0.04, scale: 1, drift: 26 },
+  { top: 0.17, left: 0.68, scale: 0.7, drift: -20 },
+  { top: 0.73, left: 0.74, scale: 0.55, drift: -28 },
+];
+const STATUS = [
+  { from: 0, text: 'Menyiapkan pelajaran…' },
+  { from: 40, text: 'Memanggil Parrot…' },
+  { from: 75, text: 'Hampir siap…' },
+  { from: 100, text: 'Ayo belajar!' },
 ];
 
+/** A soft cloud built from overlapping circles. */
+function Cloud({ style }: { style: ComponentProps<typeof Animated.View>['style'] }) {
+  return (
+    <Animated.View pointerEvents="none" style={[styles.cloud, style]}>
+      <View style={[styles.puff, { width: 120, height: 36, borderRadius: 18, bottom: 0 }]} />
+      <View
+        style={[styles.puff, { width: 56, height: 56, borderRadius: 28, left: 18, bottom: 8 }]}
+      />
+      <View
+        style={[styles.puff, { width: 42, height: 42, borderRadius: 21, left: 60, bottom: 10 }]}
+      />
+    </Animated.View>
+  );
+}
+
+/** Repeats a value from 0 to 1 and back forever. */
+function breathe(value: Animated.Value, duration: number) {
+  const to = (toValue: number) =>
+    Animated.timing(value, {
+      toValue,
+      duration,
+      easing: Easing.inOut(Easing.sin),
+      useNativeDriver: true,
+    });
+  return Animated.loop(Animated.sequence([to(1), to(0)]));
+}
+
+/** Repeats a value from 0 to 1, restarting from 0 each time. */
+function cycle(value: Animated.Value, duration: number) {
+  return Animated.loop(
+    Animated.timing(value, {
+      toValue: 1,
+      duration,
+      easing: Easing.linear,
+      // The web has no native driver, and a loop that asks for it there stops after one turn.
+      useNativeDriver: Platform.OS !== 'web',
+    }),
+  );
+}
+
 /**
- * Animated intro: a sunburst spins behind the logo while it bounces in, wobbles and floats;
- * sticker illustrations pop around it, coloured bubbles drift, confetti rains once, the tagline
- * fades in and a glossy candy bar fills up. Starts exactly where the native splash left off, then
- * fades out when the app is ready and the intro has played long enough.
+ * Loading screen: the mascot stays where the native splash left it and comes to life on a white
+ * medallion, with soft ripples and A-B-C tiles circling it while clouds drift over rolling hills.
+ * The wordmark springs up and a progress bar shows what is happening, then the screen fades out
+ * once the app is ready and the intro has played long enough.
  */
 export function AnimatedSplash({ ready, fontsReady, onShown, onDone }: Props) {
   const { colors } = useTheme();
   const reduce = useReduceMotion();
+  const { width, height } = useWindowDimensions();
   const [startedAt] = useState(() => Date.now());
-  const [intro] = useState(() => new Animated.Value(0));
+  const [enter] = useState(() => new Animated.Value(0));
+  const [title] = useState(() => new Animated.Value(0));
   const [float] = useState(() => new Animated.Value(0));
-  const [wobble] = useState(() => new Animated.Value(0));
-  const [spin] = useState(() => new Animated.Value(0));
-  const [tagline] = useState(() => new Animated.Value(0));
-  const [bar] = useState(() => new Animated.Value(0));
+  const [orbit] = useState(() => new Animated.Value(0));
   const [drift] = useState(() => new Animated.Value(0));
-  const [stickers] = useState(() => STICKERS.map(() => new Animated.Value(0)));
+  const [ripples] = useState(() => [new Animated.Value(0), new Animated.Value(0)]);
+  const [progress] = useState(() => new Animated.Value(0));
   const [fade] = useState(() => new Animated.Value(1));
-  const [burst, setBurst] = useState(false);
+  const [percent, setPercent] = useState(0);
   const leaving = useRef(false);
 
   useEffect(() => {
     preloadSounds();
     void prepareSpeech();
     const sound = setTimeout(() => playSound('intro'), 120);
-    const confetti = setTimeout(() => setBurst(true), 700);
-    Animated.spring(intro, { toValue: 1, friction: 5, tension: 70, useNativeDriver: true }).start();
-    Animated.timing(bar, {
-      toValue: 1,
-      duration: MIN_MS - 200,
-      easing: Easing.inOut(Easing.cubic),
+    const listener = progress.addListener(({ value }) => setPercent(Math.round(value * 100)));
+    // Stops short of the end; the last part runs only when the app really is ready.
+    Animated.timing(progress, {
+      toValue: 0.9,
+      duration: MIN_MS - 500,
+      easing: Easing.out(Easing.quad),
       useNativeDriver: false,
     }).start();
-    Animated.timing(tagline, {
-      toValue: 1,
-      duration: 500,
-      delay: 900,
-      useNativeDriver: true,
-    }).start();
-    if (reduce) {
-      stickers.forEach((s) => s.setValue(1));
-      return () => {
-        clearTimeout(sound);
-        clearTimeout(confetti);
-      };
-    }
-    Animated.sequence([
-      Animated.delay(450),
-      Animated.timing(wobble, { toValue: 1, duration: 140, useNativeDriver: true }),
-      Animated.timing(wobble, { toValue: -1, duration: 220, useNativeDriver: true }),
-      Animated.timing(wobble, { toValue: 0.5, duration: 160, useNativeDriver: true }),
-      Animated.timing(wobble, { toValue: 0, duration: 140, useNativeDriver: true }),
-    ]).start();
-    const loops = [
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(float, {
-            toValue: 1,
-            duration: 1000,
-            easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true,
-          }),
-          Animated.timing(float, {
-            toValue: 0,
-            duration: 1000,
-            easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true,
-          }),
-        ]),
-      ),
-      Animated.loop(
-        Animated.timing(spin, {
-          toValue: 1,
-          duration: 16000,
-          easing: Easing.linear,
-          useNativeDriver: true,
-        }),
-      ),
-      Animated.loop(
-        Animated.sequence([
-          Animated.timing(drift, {
-            toValue: 1,
-            duration: 3200,
-            easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true,
-          }),
-          Animated.timing(drift, {
-            toValue: 0,
-            duration: 3200,
-            easing: Easing.inOut(Easing.sin),
-            useNativeDriver: true,
-          }),
-        ]),
-      ),
-    ];
-    loops.forEach((l) => l.start());
-    stickers.forEach((s, i) =>
-      Animated.sequence([
-        Animated.delay(STICKERS[i]!.delay),
-        Animated.spring(s, { toValue: 1, friction: 4, tension: 110, useNativeDriver: true }),
-      ]).start(),
-    );
     return () => {
       clearTimeout(sound);
-      clearTimeout(confetti);
+      progress.removeListener(listener);
+    };
+  }, [progress]);
+
+  useEffect(() => {
+    if (reduce) {
+      enter.setValue(1);
+      title.setValue(1);
+      return;
+    }
+    Animated.spring(enter, { toValue: 1, friction: 6, tension: 60, useNativeDriver: true }).start();
+    Animated.spring(title, {
+      toValue: 1,
+      delay: 450,
+      friction: 6,
+      tension: 80,
+      useNativeDriver: true,
+    }).start();
+    const loops = [
+      breathe(float, 1100),
+      breathe(drift, 4200),
+      cycle(orbit, 9000),
+      cycle(ripples[0]!, 2200),
+    ];
+    loops.forEach((l) => l.start());
+    // The second ripple starts half a beat later so the two take turns.
+    const second = cycle(ripples[1]!, 2200);
+    const offbeat = setTimeout(() => second.start(), 1100);
+    return () => {
+      clearTimeout(offbeat);
+      second.stop();
       loops.forEach((l) => l.stop());
     };
-  }, [intro, float, wobble, spin, tagline, bar, drift, stickers, reduce]);
+  }, [reduce, enter, title, float, drift, orbit, ripples]);
 
-  // Fade out once the app is ready and the intro has played for its minimum time.
+  // Fill the bar and fade out once the app is ready and the intro has played for its minimum time.
   useEffect(() => {
     if (!ready || leaving.current) return;
-    const wait = Math.max(0, MIN_MS - (Date.now() - startedAt));
+    const wait = Math.max(0, MIN_MS - 450 - (Date.now() - startedAt));
     const t = setTimeout(() => {
       leaving.current = true;
-      Animated.timing(fade, {
-        toValue: 0,
-        duration: 450,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }).start(() => onDone());
+      Animated.sequence([
+        Animated.timing(progress, { toValue: 1, duration: 300, useNativeDriver: false }),
+        Animated.delay(150),
+        Animated.timing(fade, {
+          toValue: 0,
+          duration: 420,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+      ]).start(() => onDone());
     }, wait);
     return () => clearTimeout(t);
-  }, [ready, startedAt, fade, onDone]);
+  }, [ready, startedAt, progress, fade, onDone]);
 
-  const logoScale = Animated.multiply(
-    intro.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }),
-    fade.interpolate({ inputRange: [0, 1], outputRange: [1.18, 1] }),
-  );
+  // Centre the mascot like the native splash does; on short screens shrink and move it up.
+  const scale = Math.min(1, height / 720);
+  const centerY = Math.min(height / 2, height - (STAGE / 2) * scale - BELOW);
+  const status = [...STATUS].reverse().find((s) => percent >= s.from)!.text;
+  const spin = orbit.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  const unspin = orbit.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '-360deg'] });
 
   return (
     <Animated.View
@@ -180,186 +200,230 @@ export function AnimatedSplash({ ready, fontsReady, onShown, onDone }: Props) {
         { backgroundColor: colors.background, opacity: fade },
       ]}
     >
-      {BUBBLES.map((b, i) => (
-        <Animated.View
+      {CLOUDS.map((c, i) => (
+        <Cloud
           key={i}
-          pointerEvents="none"
           style={{
-            position: 'absolute',
-            left: b.x,
-            top: b.y,
-            width: b.size,
-            height: b.size,
-            borderRadius: b.size / 2,
-            backgroundColor: colors[b.color],
-            opacity: 0.2,
+            top: height * c.top,
+            left: width * c.left,
             transform: [
-              { translateY: drift.interpolate({ inputRange: [0, 1], outputRange: [0, b.drift] }) },
+              { translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [0, c.drift] }) },
+              { scale: c.scale },
             ],
           }}
         />
       ))}
 
-      <View style={styles.stage}>
-        <Animated.View
-          pointerEvents="none"
-          style={[
-            styles.rays,
-            {
-              transform: [
-                {
-                  rotate: spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] }),
-                },
-              ],
-            },
-          ]}
-        >
-          {Array.from({ length: RAYS }, (_, i) => (
-            <View
-              key={i}
-              style={[
-                styles.ray,
-                { transform: [{ rotate: `${(i * 360) / RAYS}deg` }, { translateY: -95 }] },
-              ]}
-            />
-          ))}
-        </Animated.View>
-        <View pointerEvents="none" style={[styles.halo, { backgroundColor: colors.surface }]} />
+      {/* Rolling candy hills along the bottom edge. */}
+      <View
+        pointerEvents="none"
+        style={[
+          styles.hill,
+          { width: width * 1.5, height: width, left: -width * 0.7, bottom: -width * 0.86 },
+          { backgroundColor: colors.tintGreen },
+        ]}
+      />
+      <View
+        pointerEvents="none"
+        style={[
+          styles.hill,
+          { width: width * 1.6, height: width, right: -width * 0.8, bottom: -width * 0.9 },
+          { backgroundColor: colors.green, opacity: 0.55 },
+        ]}
+      />
 
-        {STICKERS.map((s, i) => (
+      <View
+        style={[
+          styles.stage,
+          { top: centerY - STAGE / 2, left: (width - STAGE) / 2, transform: [{ scale }] },
+        ]}
+      >
+        {ripples.map((r, i) => (
           <Animated.View
-            key={s.icon}
+            key={i}
             pointerEvents="none"
             style={[
-              styles.sticker,
+              styles.ripple,
               {
-                left: 150 + s.x - s.size / 2,
-                top: 150 + s.y - s.size / 2,
-                opacity: stickers[i]!,
+                borderColor: colors.blue,
+                opacity: r.interpolate({ inputRange: [0, 0.1, 1], outputRange: [0, 0.35, 0] }),
                 transform: [
-                  { scale: stickers[i]!.interpolate({ inputRange: [0, 1], outputRange: [0, 1] }) },
-                  {
-                    rotate: stickers[i]!.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: ['-50deg', i % 2 ? '8deg' : '-8deg'],
-                    }),
-                  },
-                  {
-                    translateY: float.interpolate({
-                      inputRange: [0, 1],
-                      outputRange: [s.bob, -s.bob],
-                    }),
-                  },
+                  { scale: r.interpolate({ inputRange: [0, 1], outputRange: [1, 1.5] }) },
                 ],
               },
             ]}
-          >
-            <Icon name={s.icon} size={s.size} />
-          </Animated.View>
+          />
         ))}
 
         <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.medallion,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              opacity: enter,
+              transform: [
+                { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) },
+              ],
+            },
+          ]}
+        />
+
+        {/* Already visible on the first frame, so the hand-over from the native splash is seamless. */}
+        <Animated.View
           style={{
-            opacity: intro.interpolate({ inputRange: [0, 0.35, 1], outputRange: [0, 1, 1] }),
             transform: [
-              { translateY: float.interpolate({ inputRange: [0, 1], outputRange: [6, -6] }) },
-              { scale: logoScale },
-              {
-                rotate: wobble.interpolate({ inputRange: [-1, 1], outputRange: ['-7deg', '7deg'] }),
-              },
+              { translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -9] }) },
+              { scale: enter.interpolate({ inputRange: [0, 1], outputRange: [1, 0.92] }) },
             ],
           }}
         >
           <Image
             source={require('../../assets/mascot-parrot.webp')}
             accessibilityLabel="Parrot, maskot EnglishKu"
-            style={styles.logo}
+            style={styles.mascot}
             resizeMode="contain"
           />
         </Animated.View>
+
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.orbit, { opacity: enter, transform: [{ rotate: spin }] }]}
+        >
+          {TILES.map((t, i) => {
+            const angle = (i / TILES.length) * Math.PI * 2 - Math.PI / 2;
+            return (
+              <Animated.View
+                key={t.letter}
+                style={[
+                  styles.tile,
+                  {
+                    left: STAGE / 2 - 22 + Math.cos(angle) * ORBIT,
+                    top: STAGE / 2 - 22 + Math.sin(angle) * ORBIT,
+                    backgroundColor: colors[t.color],
+                    borderBottomColor: darken(colors[t.color], 0.22),
+                    // Counter-turn so the letters stay upright while they circle.
+                    transform: [{ rotate: unspin }],
+                  },
+                ]}
+              >
+                <Text display style={[styles.letter, { color: colors.onBright }]}>
+                  {t.letter}
+                </Text>
+              </Animated.View>
+            );
+          })}
+        </Animated.View>
       </View>
 
-      {fontsReady ? (
-        <Animated.View
-          style={{
-            opacity: tagline,
-            transform: [
-              { translateY: tagline.interpolate({ inputRange: [0, 1], outputRange: [16, 0] }) },
-            ],
-          }}
-        >
-          <Text display style={[styles.brand, { color: colors.blue }]}>
-            EnglishKu
-          </Text>
-          <Text display style={[styles.tagline, { color: colors.text }]}>
-            Belajar English itu seru!
-          </Text>
-        </Animated.View>
-      ) : (
-        <View style={styles.taglineSpace} />
-      )}
-
-      <View style={[styles.track, { borderColor: colors.border, backgroundColor: colors.surface }]}>
+      <View style={[styles.below, { top: centerY + (STAGE / 2) * scale + 6 }]}>
         <Animated.View
           style={[
-            styles.fill,
+            styles.titles,
             {
-              backgroundColor: colors.green,
-              borderBottomColor: darken(colors.green, 0.22),
-              width: bar.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
+              opacity: title,
+              transform: [
+                { translateY: title.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) },
+                { scale: title.interpolate({ inputRange: [0, 1], outputRange: [0.85, 1] }) },
+              ],
             },
           ]}
         >
-          <View style={styles.shine} />
+          <Image
+            source={require('../../assets/brand/englishku-wordmark.webp')}
+            accessibilityLabel="EnglishKu"
+            style={styles.wordmark}
+            resizeMode="contain"
+          />
+          {fontsReady ? (
+            <Text display style={[styles.tagline, { color: colors.text }]}>
+              Belajar English itu seru!
+            </Text>
+          ) : null}
         </Animated.View>
-      </View>
 
-      {burst ? <Confetti count={22} /> : null}
+        <View
+          accessibilityRole="progressbar"
+          accessibilityValue={{ min: 0, max: 100, now: percent }}
+          style={[styles.track, { borderColor: colors.border, backgroundColor: colors.surface }]}
+        >
+          <Animated.View
+            style={[
+              styles.fill,
+              {
+                backgroundColor: colors.orange,
+                borderBottomColor: darken(colors.orange, 0.2),
+                width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }),
+              },
+            ]}
+          >
+            <View style={styles.shine} />
+          </Animated.View>
+        </View>
+        {fontsReady ? (
+          <Text style={[styles.status, { color: colors.textMuted }]}>
+            {status} {percent}%
+          </Text>
+        ) : null}
+      </View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { alignItems: 'center', justifyContent: 'center', zIndex: 100, overflow: 'hidden' },
-  stage: { width: 300, height: 300, alignItems: 'center', justifyContent: 'center' },
-  rays: {
+  root: { zIndex: 100, overflow: 'hidden' },
+  cloud: { position: 'absolute', width: 120, height: 66 },
+  puff: { position: 'absolute', backgroundColor: '#FFFFFF' },
+  hill: { position: 'absolute', borderRadius: 9999 },
+  stage: {
     position: 'absolute',
-    width: 300,
-    height: 300,
+    width: STAGE,
+    height: STAGE,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ray: {
+  ripple: { position: 'absolute', width: 220, height: 220, borderRadius: 110, borderWidth: 3 },
+  medallion: {
     position: 'absolute',
-    left: 131,
-    top: 75,
-    width: 38,
-    height: 150,
-    borderRadius: 19,
-    backgroundColor: 'rgba(63,140,255,0.14)',
+    width: 228,
+    height: 228,
+    borderRadius: 114,
+    borderWidth: 6,
   },
-  halo: { position: 'absolute', width: 250, height: 250, borderRadius: 125, opacity: 0.9 },
-  logo: { width: 220, height: 220 },
-  sticker: { position: 'absolute' },
-  brand: { fontSize: 40, marginTop: 4, textAlign: 'center' },
-  tagline: { fontSize: 28, textAlign: 'center' },
-  taglineSpace: { height: 88 },
+  mascot: { width: 220, height: 220 },
+  orbit: { position: 'absolute', width: STAGE, height: STAGE },
+  tile: {
+    position: 'absolute',
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    borderBottomWidth: 5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  letter: { fontSize: 24, lineHeight: 30 },
+  below: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  titles: { alignItems: 'center', minHeight: 110 },
+  wordmark: { width: 270, height: 66 },
+  tagline: { fontSize: 20, textAlign: 'center', marginTop: 4 },
   track: {
-    width: 220,
-    height: 22,
-    borderRadius: 11,
+    width: 236,
+    height: 20,
+    borderRadius: 10,
     borderWidth: 2.5,
-    marginTop: 22,
+    marginTop: 18,
     overflow: 'hidden',
   },
-  fill: { height: '100%', borderRadius: 11, borderBottomWidth: 3 },
+  fill: { height: '100%', borderRadius: 10, borderBottomWidth: 3 },
   shine: {
     position: 'absolute',
     top: 2,
     left: 8,
     right: 8,
-    height: 4,
+    height: 3,
     borderRadius: 2,
     backgroundColor: 'rgba(255,255,255,0.55)',
   },
+  status: { fontSize: 14, fontWeight: '700', marginTop: 8 },
 });

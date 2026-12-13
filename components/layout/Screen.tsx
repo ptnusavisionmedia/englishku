@@ -11,7 +11,13 @@ type Props = {
   edges?: ('top' | 'bottom' | 'left' | 'right')[];
 };
 
-export function Screen({ children, scroll = true, edges = ['top', 'left', 'right'] }: Props) {
+export function Screen({
+  children,
+  scroll = true,
+  // Bottom included so buttons never end up under the phone's navigation bar. Tab screens leave
+  // it out because their tab bar already makes that room.
+  edges = ['top', 'left', 'right', 'bottom'],
+}: Props) {
   const { colors } = useTheme();
   return (
     <SafeAreaView edges={edges} style={[styles.flex, { backgroundColor: colors.background }]}>

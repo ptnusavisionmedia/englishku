@@ -43,7 +43,7 @@
         {
           "image": "./assets/mascot-parrot.png",
           "imageWidth": 220,
-          "backgroundColor": "#FFF9E6"
+          "backgroundColor": "#EEF7FF"
         }
       ],
       "expo-font",
