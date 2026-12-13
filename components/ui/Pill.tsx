@@ -25,7 +25,7 @@ export function Pill({ label, icon, active, onPress }: Props) {
       onPress={onPress}
       style={styles.pill}
     >
-      {icon ? <Icon name={icon} size={28} /> : null}
+      {icon ? <Icon name={icon} size={24} /> : null}
       <Text style={[styles.label, { color: active ? colors.onBright : colors.text }]}>{label}</Text>
     </BrutalPressable>
   );
@@ -36,8 +36,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
   },
-  label: { fontSize: 16, fontWeight: '800' },
+  label: { fontSize: 15, fontWeight: '700' },
 });

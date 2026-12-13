@@ -7,6 +7,7 @@ import { Screen } from '@/components/layout/Screen';
 import { Avatar } from '@/components/ui/Avatar';
 import { BrutalPressable } from '@/components/ui/Brutal';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { Icon } from '@/components/ui/Icon';
 import { FadeInUp } from '@/components/ui/Motion';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -111,14 +112,14 @@ export default function ProfileScreen() {
       </Hero>
 
       <FadeInUp>
-        <View style={styles.stats}>
+        <Card style={styles.stats}>
           {stats.map((s) => (
             <View key={s.icon} style={styles.stat}>
-              <Icon name={s.icon} size={44} />
+              <Icon name={s.icon} size={40} />
               <Text style={[styles.statText, { color: colors.text }]}>{s.text}</Text>
             </View>
           ))}
-        </View>
+        </Card>
       </FadeInUp>
 
       <FadeInUp delay={80}>
@@ -313,9 +314,9 @@ const styles = StyleSheet.create({
   name: { fontSize: 40, fontWeight: '900' },
   age: { fontSize: 17, fontWeight: '700' },
   user: { fontSize: 15, fontWeight: '700', opacity: 0.95 },
-  stats: { flexDirection: 'row', justifyContent: 'space-between' },
+  stats: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 14 },
   stat: { alignItems: 'center', gap: 2, flex: 1 },
-  statText: { fontSize: 16, fontWeight: '800' },
+  statText: { fontSize: 15, fontWeight: '800' },
   section: { fontSize: 22, fontWeight: '800', marginBottom: 6 },
   hint: { fontSize: 14, fontWeight: '700', marginBottom: 10 },
   slots: { flexDirection: 'row', gap: 12 },

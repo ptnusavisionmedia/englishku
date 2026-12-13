@@ -34,7 +34,7 @@ export default function GamesScreen() {
               }
               style={styles.tile}
             >
-              <Icon name={g.icon} size={96} />
+              <Icon name={g.icon} size={84} />
               <Text style={[styles.name, { color: colors.onBright }]}>{g.title}</Text>
               <Text style={[styles.sub, { color: colors.onBright }]}>{g.instruction}</Text>
             </BrutalPressable>
@@ -48,7 +48,7 @@ export default function GamesScreen() {
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   cell: { flexBasis: '47%', flexGrow: 1 },
-  tile: { alignItems: 'center', gap: 4, minHeight: 210, justifyContent: 'center', padding: 14 },
-  name: { fontSize: 21, fontWeight: '800', textAlign: 'center' },
-  sub: { fontSize: 14, textAlign: 'center', fontWeight: '700' },
+  tile: { alignItems: 'center', gap: 6, minHeight: 200, justifyContent: 'center', padding: 14 },
+  name: { fontSize: 18, fontWeight: '800', textAlign: 'center' },
+  sub: { fontSize: 13, textAlign: 'center', fontWeight: '600' },
 });

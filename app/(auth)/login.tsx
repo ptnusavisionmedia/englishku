@@ -16,7 +16,7 @@ export default function LoginScreen() {
         <Float distance={6}>
           <Wobble label="Parrot, maskot EnglishKu">
             <Image
-              source={require('../../assets/mascot-parrot.png')}
+              source={require('../../assets/mascot-parrot.webp')}
               accessibilityLabel="Parrot, maskot EnglishKu"
               style={styles.logo}
               resizeMode="contain"

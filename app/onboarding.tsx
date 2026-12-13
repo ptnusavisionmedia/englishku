@@ -46,7 +46,7 @@ export default function OnboardingScreen() {
         <View style={styles.center}>
           <Float distance={8}>
             <Image
-              source={require('../assets/mascot-parrot.png')}
+              source={require('../assets/mascot-parrot.webp')}
               accessibilityLabel="Parrot, maskot EnglishKu"
               style={styles.logo}
               resizeMode="contain"

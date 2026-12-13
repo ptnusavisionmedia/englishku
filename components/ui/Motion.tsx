@@ -127,8 +127,8 @@ export function Pulse({ children, active = true, style }: MotionProps & { active
     if (!active || reduce) return void v.setValue(0);
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(v, { toValue: 1, duration: 600, useNativeDriver: true }),
-        Animated.timing(v, { toValue: 0, duration: 600, useNativeDriver: true }),
+        Animated.timing(v, { toValue: 1, duration: 900, useNativeDriver: true }),
+        Animated.timing(v, { toValue: 0, duration: 900, useNativeDriver: true }),
       ]),
     );
     loop.start();
@@ -138,7 +138,7 @@ export function Pulse({ children, active = true, style }: MotionProps & { active
     <Animated.View
       style={[
         style,
-        { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.1] }) }] },
+        { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 1.025] }) }] },
       ]}
     >
       {children}

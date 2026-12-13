@@ -45,8 +45,8 @@ export function TextField({ label, error, style, multiline, ...rest }: Props) {
 
 const styles = StyleSheet.create({
   wrapper: { gap: 6 },
-  label: { fontSize: 15, fontWeight: '800' },
-  input: { minHeight: 50, paddingHorizontal: 14, fontSize: 18 },
+  label: { fontSize: 14, fontWeight: '700' },
+  input: { minHeight: 52, paddingHorizontal: 16, fontSize: 17 },
   multiline: { minHeight: 140, paddingTop: 12, textAlignVertical: 'top' },
   error: { fontSize: 14, fontWeight: '700' },
 });

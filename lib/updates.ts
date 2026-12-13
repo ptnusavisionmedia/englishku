@@ -11,7 +11,7 @@ async function applyUpdate() {
     await Updates.reloadAsync({
       reloadScreenOptions: {
         backgroundColor: '#FFF9E6',
-        image: require('../assets/mascot-parrot.png'),
+        image: require('../assets/mascot-parrot.webp'),
         imageResizeMode: 'contain',
         fade: true,
       },

@@ -269,7 +269,7 @@ export function AnimatedSplash({ ready, fontsReady, onShown, onDone }: Props) {
           }}
         >
           <Image
-            source={require('../../assets/mascot-parrot.png')}
+            source={require('../../assets/mascot-parrot.webp')}
             accessibilityLabel="Parrot, maskot EnglishKu"
             style={styles.logo}
             resizeMode="contain"

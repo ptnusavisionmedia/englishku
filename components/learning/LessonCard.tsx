@@ -63,7 +63,7 @@ export function LessonCard({
       }}
       style={({ pressed }) => [
         styles.row,
-        recommended && { backgroundColor: colors.tintYellow, borderRadius: 24 },
+        recommended && { backgroundColor: colors.tintYellow, borderRadius: 20 },
         pressed && { opacity: 0.75 },
       ]}
     >
@@ -86,7 +86,7 @@ export function LessonCard({
         </Text>
       </View>
       <View style={locked && { opacity: 0.5 }}>
-        <Icon name={categoryIcon(name)} size={standalone ? 64 : 58} />
+        <Icon name={categoryIcon(name)} size={standalone ? 58 : 52} />
       </View>
     </Pressable>
   );
@@ -98,21 +98,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     paddingVertical: 12,
-    paddingHorizontal: 10,
+    paddingHorizontal: 14,
   },
-  track: { alignItems: 'center', alignSelf: 'stretch', width: 40 },
+  track: { alignItems: 'center', alignSelf: 'stretch', width: 38 },
   node: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     borderWidth: 3,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1,
   },
-  num: { fontSize: 19, fontWeight: '900' },
-  line: { position: 'absolute', top: 40, bottom: -64, width: 4, borderRadius: 2 },
+  num: { fontSize: 17, fontWeight: '800' },
+  line: { position: 'absolute', top: 38, bottom: -64, width: 3, borderRadius: 2 },
   body: { flex: 1 },
-  title: { fontSize: 22, fontWeight: '800' },
-  sub: { fontSize: 15, fontWeight: '600' },
+  title: { fontSize: 19, fontWeight: '800' },
+  sub: { fontSize: 14, fontWeight: '500' },
 });

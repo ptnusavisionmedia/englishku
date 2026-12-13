@@ -29,14 +29,14 @@ export default function ChildLayout() {
           tabBarButton: (props) => <TabBarButton {...props} />,
           tabBarActiveTintColor: colors.text,
           tabBarInactiveTintColor: colors.textMuted,
-          tabBarLabelStyle: { fontSize: 12, fontFamily: fonts.black, marginTop: 2 },
+          tabBarLabelStyle: { fontSize: 11.5, fontFamily: fonts.bold, marginTop: 6 },
           tabBarStyle: {
             backgroundColor: colors.surface,
             borderTopColor: colors.border,
             borderTopWidth: brutal.border,
-            height: 82,
+            height: 86,
             paddingTop: 8,
-            paddingBottom: 8,
+            paddingBottom: 10,
           },
           sceneStyle: { backgroundColor: colors.background },
         }}

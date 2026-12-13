@@ -59,7 +59,7 @@ export function Row({
   const style = [
     styles.row,
     !last && !highlight && { borderBottomWidth: 2, borderBottomColor: `${colors.shadow}55` },
-    highlight && { backgroundColor: colors.tintYellow, borderRadius: 22, paddingHorizontal: 14 },
+    highlight && { backgroundColor: colors.tintYellow, borderRadius: 18, paddingHorizontal: 14 },
     dim && { opacity: 0.55 },
   ];
 
@@ -80,8 +80,8 @@ export function Row({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
   body: { flex: 1, gap: 1 },
-  title: { fontSize: 20, fontWeight: '800' },
-  sub: { fontSize: 15, fontWeight: '600' },
+  title: { fontSize: 17, fontWeight: '700' },
+  sub: { fontSize: 14, fontWeight: '500' },
 });

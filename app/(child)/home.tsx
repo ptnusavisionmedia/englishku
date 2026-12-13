@@ -8,6 +8,7 @@ import { Screen } from '@/components/layout/Screen';
 import { Avatar } from '@/components/ui/Avatar';
 import { Brutal } from '@/components/ui/Brutal';
 import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
 import { Icon } from '@/components/ui/Icon';
 import { FadeInUp, Float, Pulse } from '@/components/ui/Motion';
 import { ProgressBar } from '@/components/ui/ProgressBar';
@@ -60,7 +61,7 @@ export default function HomeScreen() {
           <Float distance={4}>
             <Wobble label="Parrot, maskot EnglishKu">
               <Image
-                source={require('../../assets/mascot-parrot.png')}
+                source={require('../../assets/mascot-parrot.webp')}
                 accessibilityLabel="Parrot, maskot EnglishKu"
                 style={styles.logo}
                 resizeMode="contain"
@@ -73,22 +74,24 @@ export default function HomeScreen() {
             <Brutal
               key={s.icon}
               bg={s.bg}
-              radius={999}
+              radius={18}
               offset={4}
               accessibilityLabel={`${s.value} ${s.label}`}
               containerStyle={styles.flex}
               style={styles.pill}
             >
-              <Icon name={s.icon} size={34} />
-              <Text style={[styles.pillValue, { color: colors.onBright }]}>{s.value}</Text>
-              <Text style={[styles.pillLabel, { color: colors.onBright }]}>{s.label}</Text>
+              <Icon name={s.icon} size={30} />
+              <View>
+                <Text style={[styles.pillValue, { color: colors.onBright }]}>{s.value}</Text>
+                <Text style={[styles.pillLabel, { color: colors.onBright }]}>{s.label}</Text>
+              </View>
             </Brutal>
           ))}
         </View>
       </Hero>
 
       <FadeInUp delay={80}>
-        <View style={styles.section}>
+        <Card style={styles.section}>
           <View style={styles.sectionHead}>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>Belajar hari ini</Text>
             <Text style={[styles.minutes, { color: colors.textMuted }]}>
@@ -101,7 +104,7 @@ export default function HomeScreen() {
             height={20}
             label="Progress belajar hari ini"
           />
-        </View>
+        </Card>
       </FadeInUp>
 
       {limited ? (
@@ -123,7 +126,9 @@ export default function HomeScreen() {
       {recommended ? (
         <FadeInUp delay={220}>
           <View>
-            <Text style={[styles.sectionTitle, { color: colors.text }]}>Pelajaran untukmu</Text>
+            <Text style={[styles.sectionTitle, styles.sectionGap, { color: colors.text }]}>
+              Pelajaran untukmu
+            </Text>
             <LessonCard
               lesson={recommended.lesson}
               category={recommended.category}
@@ -171,23 +176,24 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  hello: { fontSize: 18, fontWeight: '700' },
-  name: { fontSize: 36, fontWeight: '900' },
-  logo: { width: 70, height: 70 },
+  hello: { fontSize: 16, fontWeight: '600', opacity: 0.9 },
+  name: { fontSize: 30, fontWeight: '800' },
+  logo: { width: 68, height: 68 },
   pills: { flexDirection: 'row', gap: 10 },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
+    gap: 8,
     paddingVertical: 8,
+    paddingHorizontal: 10,
   },
-  pillValue: { fontSize: 20, fontWeight: '900' },
-  pillLabel: { fontSize: 12, fontWeight: '700' },
-  section: { gap: 10 },
+  pillValue: { fontSize: 18, fontWeight: '800', lineHeight: 21 },
+  pillLabel: { fontSize: 12, fontWeight: '600', opacity: 0.9, lineHeight: 15 },
+  section: { gap: 12 },
   sectionHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  sectionTitle: { fontSize: 22, fontWeight: '800' },
-  minutes: { fontSize: 16, fontWeight: '700' },
-  rest: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 24 },
+  sectionTitle: { fontSize: 19, fontWeight: '800' },
+  sectionGap: { marginBottom: 10 },
+  minutes: { fontSize: 14, fontWeight: '600' },
+  rest: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 18 },
   row: { flexDirection: 'row', gap: 12 },
 });

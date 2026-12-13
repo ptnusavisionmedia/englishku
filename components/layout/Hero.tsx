@@ -54,7 +54,7 @@ export function Hero({ color, title, subtitle, icon, children }: Props) {
           {icon ? (
             <Float distance={6}>
               <Wobble label="Gambar tema">
-                <Icon name={icon} size={92} />
+                <Icon name={icon} size={76} />
               </Wobble>
             </Float>
           ) : null}
@@ -70,17 +70,17 @@ const styles = StyleSheet.create({
     marginHorizontal: -20,
     marginTop: -20,
     paddingHorizontal: 20,
-    paddingBottom: 24,
+    paddingBottom: 26,
     borderBottomLeftRadius: 40,
     borderBottomRightRadius: 40,
     borderBottomWidth: 7,
-    gap: 14,
+    gap: 16,
     overflow: 'hidden',
   },
   flex: { flex: 1 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 40, fontWeight: '900' },
-  subtitle: { fontSize: 17, fontWeight: '700' },
+  title: { fontSize: 32, fontWeight: '800' },
+  subtitle: { fontSize: 15, fontWeight: '700' },
   blob: { position: 'absolute', backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 999 },
   blobA: { width: 190, height: 190, right: -60, top: -70 },
   blobB: { width: 120, height: 120, left: -40, bottom: -56 },

@@ -4,7 +4,6 @@ import {
   Baloo2_700Bold,
   Baloo2_800ExtraBold,
 } from '@expo-google-fonts/baloo-2';
-import { LilitaOne_400Regular } from '@expo-google-fonts/lilita-one';
 import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -51,7 +50,6 @@ export default function RootLayout() {
   const segments = useSegments() as string[];
   // Fonts are bundled in the app (no network). If loading fails we continue with system fonts.
   const [fontsLoaded, fontError] = useFonts({
-    LilitaOne_400Regular,
     Baloo2_500Medium,
     Baloo2_600SemiBold,
     Baloo2_700Bold,

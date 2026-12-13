@@ -73,7 +73,7 @@ export function Button({
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ busy: !!loading }}
       containerStyle={style}
-      radius={lg ? 24 : 18}
+      radius={lg ? 18 : 14}
       offset={lg ? 6 : 5}
       style={[styles.face, lg ? styles.lg : styles.md]}
     >
@@ -81,8 +81,8 @@ export function Button({
         <ActivityIndicator color={fg} />
       ) : (
         <View style={styles.row}>
-          {icon ? <Icon name={icon} size={lg ? 38 : 30} /> : null}
-          <Text style={[styles.label, { color: fg, fontSize: lg ? 23 : 18 }]}>{title}</Text>
+          {icon ? <Icon name={icon} size={lg ? 32 : 26} /> : null}
+          <Text style={[styles.label, { color: fg, fontSize: lg ? 19 : 16 }]}>{title}</Text>
         </View>
       )}
     </BrutalPressable>
@@ -91,8 +91,8 @@ export function Button({
 
 const styles = StyleSheet.create({
   face: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: 18 },
-  lg: { minHeight: 64 },
-  md: { minHeight: 50 },
+  lg: { minHeight: 58 },
+  md: { minHeight: 46 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  label: { fontFamily: fonts.display, textAlign: 'center' },
+  label: { fontFamily: fonts.display, textAlign: 'center', letterSpacing: 0.2 },
 });

@@ -23,9 +23,9 @@ export function Header({ title, icon, onBack, right }: Props) {
         onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))}
         style={styles.back}
       >
-        <Icon name="arrow-left" size={30} />
+        <Icon name="arrow-left" size={26} />
       </BrutalPressable>
-      {icon ? <Icon name={icon} size={38} /> : null}
+      {icon ? <Icon name={icon} size={34} /> : null}
       <Text
         style={[styles.title, { color: colors.text }]}
         numberOfLines={1}
@@ -40,7 +40,7 @@ export function Header({ title, icon, onBack, right }: Props) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  back: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, fontSize: 26, fontWeight: '800' },
+  back: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  title: { flex: 1, fontSize: 22, fontWeight: '800' },
   right: { minWidth: 8, alignItems: 'flex-end' },
 });

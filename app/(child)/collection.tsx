@@ -141,6 +141,10 @@ export default function CollectionScreen() {
           key="words"
           data={shown}
           keyExtractor={(v) => v.id}
+          // Render only what is near the screen so long word lists stay light on memory.
+          initialNumToRender={10}
+          maxToRenderPerBatch={8}
+          windowSize={7}
           contentContainerStyle={styles.list}
           ListEmptyComponent={
             <EmptyState
