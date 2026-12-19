@@ -5,7 +5,7 @@ import {
   type AudioPlayer,
   type AudioStatus,
 } from 'expo-audio';
-import { AppState, type AppStateStatus } from 'react-native';
+import { AppState, Platform, type AppStateStatus } from 'react-native';
 
 import { SOUND_FILES, type SoundName } from '@/lib/sounds/sound-files';
 import { useSettingsStore } from '@/stores/settings.store';
@@ -14,6 +14,11 @@ type Entry = { player: AudioPlayer; broken: boolean; sub: { remove: () => void }
 
 const players = new Map<SoundName, Entry>();
 let appStateSub: { remove: () => void } | null = null;
+/** Effects that were already started once, by a real play or by the silent warm-up. */
+const started = new Set<SoundName>();
+let primed = false;
+/** Gap between two silent warm-up plays, so they do not all open an audio output at once. */
+const PRIME_GAP_MS = 60;
 
 /**
  * Audio mode for playing sound effects. Applied at start-up, after every recording and whenever the
@@ -68,6 +73,33 @@ function onAppStateChange(state: AppStateStatus) {
   if (state === 'active') void resetPlaybackAudioMode();
 }
 
+/**
+ * A player's very first play is late because the system only opens its audio output then. Each
+ * effect is therefore played once in silence at start-up, so the first real tap sounds as quickly
+ * as every later one. An effect that was already played for real is left alone.
+ */
+function primePlayers() {
+  // Browsers refuse sound before the first touch, and have no such start-up cost anyway.
+  if (primed || Platform.OS === 'web') return;
+  primed = true;
+  (Object.keys(SOUND_FILES) as SoundName[]).forEach((name, i) => {
+    setTimeout(
+      () => {
+        if (started.has(name)) return;
+        started.add(name);
+        try {
+          const player = playerFor(name);
+          player.volume = 0;
+          player.play();
+        } catch {
+          // Audio is a nicety; the app works without it.
+        }
+      },
+      600 + i * PRIME_GAP_MS,
+    );
+  });
+}
+
 /** Configures audio and creates every player up front so the first tap does not lag. Safe to call more than once. */
 export function preloadSounds() {
   void resetPlaybackAudioMode();
@@ -79,6 +111,7 @@ export function preloadSounds() {
       // Audio is a nicety; the app works without it.
     }
   }
+  primePlayers();
 }
 
 /** Each effect's own level, scaled by the volume the user picked. */
@@ -90,6 +123,7 @@ function volumeFor(name: SoundName) {
 /** Rewinds and starts a player. The seek must finish before `play`, or a sound that already
  * played once starts at its end and finishes instantly without any audible output. */
 async function restart(name: SoundName) {
+  started.add(name);
   const player = playerFor(name);
   player.volume = volumeFor(name);
   if (player.playing) player.pause();
