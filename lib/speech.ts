@@ -19,6 +19,8 @@ const PREFERRED = /samantha|ava|allison|nicky|susan|zoe|evan|joelle|siri|google 
 let chosen: string | undefined;
 let loading: Promise<void> | null = null;
 let seq = 0;
+/** True while something is being spoken; stop() is only needed then, and costs time when idle. */
+let busy = false;
 
 function score(v: Speech.Voice): number {
   const lang = v.language.replace('_', '-').toLowerCase();
@@ -57,6 +59,8 @@ export function prepareSpeech(): Promise<void> {
         }
       }
       chosen = best?.identifier;
+      // Wake the speech engine now, silently, so the first real word does not wait for it.
+      Speech.speak('.', { language: 'en-US', volume: 0 });
     })
     .catch(() => {
       chosen = undefined;
@@ -73,15 +77,23 @@ function chunks(text: string): string[] {
   return (text.match(/[^,.!?]+[,.!?]*/g) ?? [text]).map((c) => c.trim()).filter(Boolean);
 }
 
+function finished() {
+  busy = false;
+  duckMusic(false);
+}
+
 function say(text: string, rate: number, pitch: number) {
   // Speech.speak queues, so the parts play one after another.
   const parts = chunks(text);
+  busy = true;
   duckMusic(true);
   parts.forEach((part, i) => sayPart(part, rate, pitch, i === parts.length - 1));
 }
 
 function sayPart(text: string, rate: number, pitch: number, last: boolean) {
-  const voice = chosen;
+  // Android: changing the voice per utterance makes the engine reload it (a noticeable lag), so the
+  // engine's own offline English voice is used there.
+  const voice = Platform.OS === 'android' ? undefined : chosen;
   Speech.speak(text, {
     language: 'en-US',
     voice,
@@ -90,9 +102,11 @@ function sayPart(text: string, rate: number, pitch: number, last: boolean) {
     volume: useSettingsStore.getState().soundVolume / 100,
     // iOS: own audio session so other sounds duck under the voice instead of covering it.
     useApplicationAudioSession: false,
-    onDone: last ? () => duckMusic(false) : undefined,
+    onDone: last ? finished : undefined,
+    onStopped: last ? finished : undefined,
     onError: () => {
       // The chosen voice failed (for example not downloaded): use the default voice from now on.
+      if (last) finished();
       if (voice && chosen === voice) {
         chosen = undefined;
         const volume = useSettingsStore.getState().soundVolume / 100;
@@ -130,7 +144,7 @@ export function speak(text: string, options: { rate?: number; tone?: Tone } = {}
   const rate = options.rate ?? tone.rate;
   const pitch = tone.pitch;
   // Speak at once: never wait for the voice list (the default voice is used until it is ready).
-  void Speech.stop();
+  if (busy) void Speech.stop();
   const id = ++seq;
   if (!loading) void prepareSpeech();
   if (id === seq) say(text, rate, pitch);
@@ -139,6 +153,6 @@ export function speak(text: string, options: { rate?: number; tone?: Tone } = {}
 
 export function stopSpeaking() {
   seq++;
-  duckMusic(false);
+  finished();
   void Speech.stop();
 }
