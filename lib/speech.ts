@@ -16,6 +16,12 @@ const NOVELTY =
 // Voices known to sound warm and clear for children.
 const PREFERRED = /samantha|ava|allison|nicky|susan|zoe|evan|joelle|siri|google us english/i;
 
+/**
+ * Android only accepts a bare language code here: "en-US" is rejected and silently replaced by the
+ * phone's own language, which made the engine reload a voice on every word (a long delay).
+ */
+const LANGUAGE = Platform.OS === 'android' ? 'en' : 'en-US';
+
 let chosen: string | undefined;
 let loading: Promise<void> | null = null;
 let seq = 0;
@@ -60,7 +66,7 @@ export function prepareSpeech(): Promise<void> {
       }
       chosen = best?.identifier;
       // Wake the speech engine now, silently, so the first real word does not wait for it.
-      Speech.speak('.', { language: 'en-US', volume: 0 });
+      Speech.speak('.', { language: LANGUAGE, volume: 0 });
     })
     .catch(() => {
       chosen = undefined;
@@ -92,10 +98,10 @@ function say(text: string, rate: number, pitch: number) {
 
 function sayPart(text: string, rate: number, pitch: number, last: boolean) {
   // Android: changing the voice per utterance makes the engine reload it (a noticeable lag), so the
-  // engine's own offline English voice is used there.
+  // engine's own English voice is used there and stays loaded between words.
   const voice = Platform.OS === 'android' ? undefined : chosen;
   Speech.speak(text, {
-    language: 'en-US',
+    language: LANGUAGE,
     voice,
     rate,
     pitch,
@@ -110,7 +116,7 @@ function sayPart(text: string, rate: number, pitch: number, last: boolean) {
       if (voice && chosen === voice) {
         chosen = undefined;
         const volume = useSettingsStore.getState().soundVolume / 100;
-        Speech.speak(text, { language: 'en-US', rate, pitch, volume });
+        Speech.speak(text, { language: LANGUAGE, rate, pitch, volume });
       }
     },
   });
