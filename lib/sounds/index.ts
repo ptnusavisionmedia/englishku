@@ -59,8 +59,6 @@ function playerFor(name: SoundName): AudioPlayer {
   // next play builds a fresh one instead of reusing the dead player.
   entry.sub = player.addListener('playbackStatusUpdate', (status: AudioStatus) => {
     if (status.error || status.mediaServicesDidReset) entry.broken = true;
-    // Rewind as soon as the effect ends, so the next tap plays at once instead of waiting for a seek.
-    else if (status.didJustFinish) player.seekTo(0).catch(() => {});
   });
   players.set(name, entry);
   return player;

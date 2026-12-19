@@ -1,5 +1,5 @@
 import * as Speech from 'expo-speech';
-import { Platform } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import { duckMusic } from '@/lib/music';
 import { useSettingsStore } from '@/stores/settings.store';
@@ -27,6 +27,31 @@ let loading: Promise<void> | null = null;
 let seq = 0;
 /** True while something is being spoken; stop() is only needed then, and costs time when idle. */
 let busy = false;
+/** True while the silent warm-up is still in the engine's queue. */
+let warming = false;
+let watching = false;
+
+/**
+ * Speaks a real word silently so the engine loads its English voice now. Without this the first
+ * word a child taps waits for that loading, and only later taps come out at once. A real word is
+ * needed: punctuation alone is skipped by the engine and loads nothing.
+ */
+function warmUp() {
+  if (busy || warming) return;
+  const done = () => {
+    warming = false;
+  };
+  warming = true;
+  Speech.speak('hello', {
+    language: LANGUAGE,
+    rate: TONES.word.rate,
+    pitch: TONES.word.pitch,
+    volume: 0,
+    onDone: done,
+    onStopped: done,
+    onError: done,
+  });
+}
 
 function score(v: Speech.Voice): number {
   const lang = v.language.replace('_', '-').toLowerCase();
@@ -65,8 +90,14 @@ export function prepareSpeech(): Promise<void> {
         }
       }
       chosen = best?.identifier;
-      // Wake the speech engine now, silently, so the first real word does not wait for it.
-      Speech.speak('.', { language: LANGUAGE, volume: 0 });
+      warmUp();
+      // The system may unload the voice while the app sits in the background: load it again on return.
+      if (!watching) {
+        watching = true;
+        AppState.addEventListener('change', (state) => {
+          if (state === 'active') warmUp();
+        });
+      }
     })
     .catch(() => {
       chosen = undefined;
@@ -150,7 +181,9 @@ export function speak(text: string, options: { rate?: number; tone?: Tone } = {}
   const rate = options.rate ?? tone.rate;
   const pitch = tone.pitch;
   // Speak at once: never wait for the voice list (the default voice is used until it is ready).
-  if (busy) void Speech.stop();
+  // A warm-up still in the queue would hold this word back, so it is dropped as well.
+  if (busy || warming) void Speech.stop();
+  warming = false;
   const id = ++seq;
   if (!loading) void prepareSpeech();
   if (id === seq) say(text, rate, pitch);
@@ -159,6 +192,7 @@ export function speak(text: string, options: { rate?: number; tone?: Tone } = {}
 
 export function stopSpeaking() {
   seq++;
+  warming = false;
   finished();
   void Speech.stop();
 }

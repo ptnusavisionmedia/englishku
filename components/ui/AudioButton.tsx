@@ -15,8 +15,6 @@ export function AudioButton({ text, size = 64, rate, label }: Props) {
       offset={size > 56 ? 5 : 3}
       hitSlop={8}
       accessibilityLabel={label ?? `Dengarkan ${text}`}
-      // No tap effect: the voice itself is the answer and must not be covered or held up.
-      sound={false}
       onPress={() => speak(text, { rate })}
       style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
     >
