@@ -5,12 +5,12 @@ import { AppState } from 'react-native';
 /** Checks are rate limited by Expo, so a resumed app checks again only after this gap. */
 const MIN_CHECK_GAP_MS = 15 * 60 * 1000;
 
-/** Restarts into the downloaded update, behind the same cream screen and mascot as the splash. */
+/** Restarts into the downloaded update, behind the same pale blue screen and mascot as the splash. */
 async function applyUpdate() {
   try {
     await Updates.reloadAsync({
       reloadScreenOptions: {
-        backgroundColor: '#FFF9E6',
+        backgroundColor: '#EEF7FF',
         image: require('../assets/mascot-parrot.webp'),
         imageResizeMode: 'contain',
         fade: true,

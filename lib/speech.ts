@@ -18,7 +18,6 @@ const PREFERRED = /samantha|ava|allison|nicky|susan|zoe|evan|joelle|siri|google 
 
 let chosen: string | undefined;
 let loading: Promise<void> | null = null;
-let lastStop = 0;
 let seq = 0;
 
 function score(v: Speech.Voice): number {
@@ -35,10 +34,11 @@ function score(v: Speech.Voice): number {
   else if (/enhanced|neural|natural/.test(id)) s += 20;
   if (/compact/.test(id)) s -= 15;
   if (PREFERRED.test(id)) s += 10;
-  // Android: offline voices work without internet, so a child never hears silence.
+  // Android: network voices are synthesised online and start seconds late (or not at all without
+  // internet), so only offline voices are ever chosen.
   if (Platform.OS === 'android') {
+    if (/-network|network/.test(id)) return -1;
     if (/-local/.test(id)) s += 8;
-    if (/-network/.test(id)) s -= 8;
   }
   return s;
 }
@@ -129,16 +129,11 @@ export function speak(text: string, options: { rate?: number; tone?: Tone } = {}
   const tone = TONES[options.tone ?? toneOf(text)];
   const rate = options.rate ?? tone.rate;
   const pitch = tone.pitch;
+  // Speak at once: never wait for the voice list (the default voice is used until it is ready).
   void Speech.stop();
-  // Starting right after stop() can clip the first syllable on Android; wait a moment.
-  const now = Date.now();
-  const wait = now - lastStop < 400 ? 120 : Platform.OS === 'android' ? 60 : 0;
-  lastStop = now;
-  // Only the latest request speaks, so quick repeated taps never overlap.
   const id = ++seq;
-  const start = () => id === seq && say(text, rate, pitch);
   if (!loading) void prepareSpeech();
-  void loading!.then(() => (wait ? setTimeout(start, wait) : start()));
+  if (id === seq) say(text, rate, pitch);
   return true;
 }
 
